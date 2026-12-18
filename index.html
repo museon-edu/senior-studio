@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트폰 AI 작사·작곡 스튜디오 | 16회 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F7FB;
+    --card:#FFFFFF;
+    --field:#F8F9FC;
+    --line:#E8ECF4;
+    --ink:#1B1B24;
+    --sub:#5B5B6B;
+    --point:#4F46E5;
+    --point-dark:#3730A3;
+    --point-soft:#EEF2FF;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-weight:500;font-size:19px;line-height:1.7;word-break:keep-all;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 40px;}
+
+  /* 상단 바 */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:30;
+    background:rgba(246,247,251,.95);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    transition:transform .28s ease;
+  }
+  .topbar.hide{transform:translateY(-100%);}
+  .topbar.notrans .tab-wrap{transition:none;}
+  .topbar-inner{max-width:640px;margin:0 auto;padding:6px 16px;}
+  .brand-row{display:flex;align-items:center;gap:8px;min-height:40px;}
+  .brand{display:flex;align-items:center;gap:8px;margin:0;flex:1;min-width:0;font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;}
+  .brand img{width:26px;height:26px;display:block;flex-shrink:0;object-fit:contain;}
+  .brand .brand-ko{color:var(--sub);font-weight:700;}
+  @media (max-width:479px){ .brand .brand-ko{display:none;} body:not(.home-view) .brand .brand-text{display:none;} }
+  .week-toggle{
+    flex-shrink:0;font:inherit;font-size:15px;font-weight:800;min-height:38px;padding:0 14px;
+    background:var(--point-soft);color:var(--point-dark);border:1px solid #D9D6FA;border-radius:999px;cursor:pointer;
+  }
+  .week-toggle .caret{display:inline-block;transition:transform .2s;margin-left:2px;}
+  .week-toggle[aria-expanded="true"] .caret{transform:rotate(180deg);}
+  .tab-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease;}
+  .tab-wrap > nav{overflow:hidden;min-height:0;}
+  .topbar.collapsed .tab-wrap{grid-template-rows:0fr;}
+  .topbar.collapsed .tab-grid{padding:0;visibility:hidden;}
+  .topbar-spacer{height:146px;}
+
+  /* 주차 탭 */
+  .tab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 0 2px;}
+  .tab-btn{
+    font:inherit;font-size:17px;font-weight:700;min-height:44px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:14px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+  }
+  .tab-btn[aria-selected="true"]{background:var(--point);border-color:var(--point);color:#fff;}
+  .tab-btn:focus-visible{outline:3px solid var(--point-dark);outline-offset:2px;}
+
+  /* 히어로 */
+  .hero{max-width:640px;margin:0 auto;padding:16px 16px 4px;}
+  .hero .eyebrow{
+    display:inline-block;font-size:15px;font-weight:800;color:var(--point-dark);
+    background:var(--point-soft);padding:4px 14px;border-radius:999px;margin:0 0 12px;
+  }
+  .hero h1{font-size:31px;font-weight:800;line-height:1.35;letter-spacing:-.6px;margin:0;}
+  .hero .sub{font-size:18px;color:var(--sub);margin:8px 0 0;}
+
+  /* 주차 */
+  .week{display:none;padding-top:18px;counter-reset:step;}
+  .week.active{display:block;}
+  .week-head{margin-bottom:20px;}
+  .badge{
+    display:inline-block;background:var(--point-soft);color:var(--point-dark);
+    font-size:15px;font-weight:800;padding:4px 14px;border-radius:999px;margin-bottom:10px;
+  }
+  .week-title{font-size:25px;font-weight:800;line-height:1.4;margin:0;letter-spacing:-.4px;}
+  .week-desc{color:var(--sub);margin:8px 0 0;}
+
+  /* 카드 */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 18px;margin:0 0 14px;counter-increment:step;
+  }
+  .card h3{
+    display:flex;align-items:center;gap:12px;
+    font-size:20px;font-weight:800;margin:0 0 14px;line-height:1.4;letter-spacing:-.3px;
+  }
+  .card h3::before{
+    content:counter(step);flex-shrink:0;
+    width:34px;height:34px;border-radius:50%;background:var(--point);color:#fff;
+    font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .card p{margin:0 0 10px;}
+  .card p:last-child{margin-bottom:0;}
+
+  /* 사이트 이동 버튼 */
+  .link-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;min-height:60px;padding:12px 22px;margin:0 0 10px;
+    background:var(--point);color:#fff;text-decoration:none;
+    font-size:19px;font-weight:800;border-radius:var(--radius);transition:background .15s;
+  }
+  .link-btn:last-child{margin-bottom:0;}
+  .link-btn:hover,.link-btn:active{background:var(--point-dark);}
+  .link-btn:focus-visible{outline:3px solid var(--point-dark);outline-offset:2px;}
+  .link-btn .arrow{font-size:15px;font-weight:600;opacity:.85;white-space:nowrap;}
+
+  /* 프롬프트 박스 */
+  .prompt{
+    background:var(--field);border:1px solid var(--line);border-radius:14px;
+    padding:16px;margin:0 0 12px;
+    font-family:inherit;font-weight:500;font-size:17px;line-height:1.75;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;max-height:380px;overflow:auto;
+  }
+  .prompt mark{background:var(--point-soft);color:var(--point-dark);font-weight:800;border-radius:4px;padding:0 3px;}
+  .prompt .empty{color:#A0A0B0;}
+
+  /* 복사 버튼 */
+  .copy-btn{
+    font:inherit;font-size:18px;font-weight:800;width:100%;min-height:56px;
+    background:var(--point-soft);color:var(--point-dark);border:1px solid #D9D6FA;
+    border-radius:var(--radius);cursor:pointer;transition:background .15s,color .15s;
+  }
+  .copy-btn:hover,.copy-btn:active{background:var(--point);border-color:var(--point);color:#fff;}
+  .copy-btn:focus-visible{outline:3px solid var(--point-dark);outline-offset:2px;}
+  .copy-btn.small{width:auto;min-height:56px;padding:0 18px;font-size:16px;flex-shrink:0;}
+
+  /* 메타태그 */
+  .tag-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .tag-btn{
+    font:inherit;font-size:18px;font-weight:800;min-height:66px;padding:8px;
+    background:var(--field);color:var(--ink);border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .tag-btn span{display:block;font-size:14px;font-weight:500;color:var(--sub);}
+  .tag-btn:hover,.tag-btn:active{border-color:var(--point);background:var(--point-soft);}
+  .flow{font-size:17px;font-weight:700;line-height:2;color:var(--point-dark);margin:0 0 12px;}
+
+  /* 안내 박스 */
+  .note{
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 14px;font-size:18px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .note strong{display:block;font-size:18px;font-weight:800;margin-bottom:6px;}
+  .note.warn{background:var(--point-soft);border-color:#D9D6FA;border-left:5px solid var(--point);}
+  .note.warn strong{color:var(--point-dark);}
+  .note.ok{background:#fff;border-left:5px solid var(--point);}
+  .note ul{margin:6px 0 0;padding-left:22px;}
+  .note b{font-weight:800;}
+
+  /* 단계 */
+  .steps{list-style:none;margin:0;padding:0;counter-reset:s;}
+  .steps li{position:relative;padding:12px 0 12px 50px;border-bottom:1px solid var(--line);}
+  .steps li:last-child{border-bottom:0;}
+  .steps li b{font-weight:800;}
+  .steps li::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;left:0;top:13px;width:34px;height:34px;border-radius:50%;
+    background:var(--point-soft);border:2px solid var(--point);color:var(--point);font-size:16px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* 체크리스트 */
+  .check{list-style:none;margin:0;padding:0;}
+  .check li{margin:0 0 8px;}
+  .check label{
+    display:flex;align-items:center;gap:14px;cursor:pointer;min-height:56px;
+    padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--field);
+    transition:background .15s,border-color .15s;
+  }
+  .check input{width:26px;height:26px;accent-color:var(--point);flex-shrink:0;}
+  .check input:checked + span{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--point);text-decoration-thickness:2px;}
+  .check label:has(input:checked){background:var(--point-soft);border-color:#D9D6FA;}
+  .progress{font-size:15px;font-weight:700;color:var(--sub);margin:10px 0 0;text-align:right;}
+
+  /* 입력 칸 */
+  .field{margin:0 0 18px;}
+  .field:last-of-type{margin-bottom:14px;}
+  .field label{display:block;font-weight:800;margin-bottom:6px;}
+  .field .hint{display:block;font-size:15px;color:var(--sub);font-weight:500;}
+  .field-row{display:flex;gap:8px;align-items:stretch;}
+  .field input,.field textarea{
+    flex:1;min-width:0;width:100%;font:inherit;font-size:18px;padding:13px 16px;min-height:56px;
+    border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);
+  }
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 3px var(--point-soft);background:#fff;}
+  .field textarea{min-height:200px;resize:vertical;}
+  .field.col .field-row{flex-direction:column;}
+  .field.col .copy-btn.small{width:100%;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+  .chip{
+    font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:0 18px;
+    background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{background:var(--point);border-color:var(--point);color:#fff;}
+
+  .saved{font-size:15px;color:var(--sub);margin:0 0 14px;}
+  .reset-btn{
+    font:inherit;font-size:17px;font-weight:700;margin-top:10px;width:100%;min-height:56px;
+    background:#fff;color:var(--sub);border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;
+  }
+  .reset-btn.armed{background:#FDECEC;border-color:#E5484D;color:#C62828;}
+
+  /* 이전/다음 */
+  .pager{display:flex;gap:10px;margin-top:24px;}
+  .pager button{
+    flex:1;font:inherit;font-size:17px;font-weight:700;min-height:56px;
+    background:#fff;border:1px solid var(--point);color:var(--point);border-radius:var(--radius);cursor:pointer;
+  }
+  .pager button:hover{background:var(--point-soft);}
+  .pager button[hidden]{display:block;visibility:hidden;}
+
+  footer{
+    text-align:center;color:var(--sub);font-size:15px;padding:26px 16px 34px;
+    border-top:1px solid var(--line);margin-top:20px;background:#fff;
+  }
+  footer img{width:28px;height:28px;border-radius:8px;display:block;margin:0 auto 8px;}
+  footer b{color:var(--ink);font-weight:800;}
+
+
+  /* 4주차 AI 작곡 스튜디오 */
+  .card .studio-q{font-size:17px;font-weight:800;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .card .studio-q:first-of-type{margin-top:0;}
+  .studio-q small{font-size:14px;font-weight:600;color:var(--sub);}
+  .opt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .opt-grid.three{grid-template-columns:repeat(3,1fr);}
+  .opt{
+    position:relative;font:inherit;font-size:17px;font-weight:800;color:var(--ink);
+    min-height:84px;padding:10px 6px;border-radius:var(--radius);cursor:pointer;
+    background:var(--field);border:2px solid var(--line);line-height:1.35;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    transition:background .15s,border-color .15s;
+  }
+  .opt .emo{font-size:30px;line-height:1;}
+  .opt[aria-pressed="true"]{background:var(--point-soft);border-color:var(--point);color:var(--point-dark);}
+  .opt[aria-pressed="true"]::after{
+    content:"✓";position:absolute;top:6px;right:8px;width:24px;height:24px;border-radius:50%;
+    background:var(--point);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;
+  }
+  .opt-grid.small .opt{min-height:70px;font-size:16px;}
+  .opt-grid.small .opt .emo{font-size:24px;}
+  .studio-out{
+    background:var(--point-soft);border:2px solid var(--point);border-radius:var(--radius);
+    padding:16px;margin:0 0 12px;font-size:18px;font-weight:700;color:var(--point-dark);
+    line-height:1.6;word-break:break-word;min-height:84px;
+  }
+  .studio-out.empty{background:var(--field);border:2px dashed var(--line);color:#9A9AAA;font-weight:500;}
+  .studio-ko{font-size:15px;color:var(--sub);margin:-4px 0 14px;}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  .btn-row .reset-btn{margin:0;}
+  .btn-row .link-btn{margin:0;justify-content:center;}
+
+  /* 단계별 열림 */
+  .stage{display:none;}
+  .stage.open{display:block;animation:stageIn .45s ease;}
+  @keyframes stageIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .opt-grid:not(.three) .opt:last-child:nth-child(odd){grid-column:1 / -1;}
+  .next-btn{
+    font:inherit;font-size:16px;font-weight:700;width:100%;min-height:52px;margin-top:12px;
+    background:#fff;color:var(--point-dark);border:1px dashed #C9C5F5;border-radius:var(--radius);cursor:pointer;
+  }
+  .next-btn.ready{background:var(--point);color:#fff;border:1px solid var(--point);font-size:17px;font-weight:800;min-height:56px;}
+  .done-msg{display:none;margin:12px 0 0 !important;text-align:center;font-weight:800;color:var(--point-dark);}
+  .done-msg.show{display:block;}
+
+  /* 하단 고정 결과 바 */
+  .studio-bar{
+    position:sticky;bottom:0;z-index:15;margin:14px -16px 0;padding:7px 12px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.97);border-top:2px solid var(--point);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .bar-label{margin:0 0 3px;font-size:13px;line-height:1.4;font-weight:800;color:var(--point-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-label span{font-weight:600;color:var(--sub);}
+  .studio-bar .studio-out{min-height:0;max-height:3.2em;overflow:auto;padding:6px 10px;margin:0 0 6px;font-size:15px;line-height:1.5;border-width:1px;border-radius:12px;}
+  .bar-btns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;}
+  .bar-btns .copy-btn,.bar-btns .reset-btn,.bar-btns .link-btn{min-height:46px;margin:0;font-size:16px;padding:0 6px;justify-content:center;border-radius:12px;}
+  .bar-btns .copy-btn{background:var(--point);border-color:var(--point);color:#fff;}
+  .bar-btns .copy-btn:hover{background:var(--point-dark);}
+  .bar-btns .link-btn{background:#fff;color:var(--point);border:1px solid var(--point);}
+  .bar-btns .link-btn:hover{background:var(--point-soft);}
+  body.w4 #toast{bottom:140px;}
+
+  /* 2주차 */
+  .role-btn{min-height:72px;}
+  .role-btn.on{border-color:var(--point);background:var(--point-soft);color:var(--point-dark);}
+  .role-panel{
+    margin-top:12px;padding:14px 16px;border-radius:14px;min-height:56px;
+    background:var(--point-soft);border-left:5px solid var(--point);
+    font-size:17px;font-weight:700;color:var(--point-dark);line-height:1.6;
+  }
+  .role-panel.idle{background:var(--field);border-left-color:var(--line);color:#9A9AAA;font-weight:500;}
+  .card .mini-label{font-size:15px;font-weight:800;color:var(--sub);margin:0 0 6px;}
+  .mini-label small{font-weight:600;color:var(--point);margin-left:4px;}
+  .must{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px;}
+  .must span{font-size:15px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--point-soft);color:var(--point-dark);}
+  .style-box{font-size:16px;font-weight:700;color:var(--point-dark);}
+  .test-lyrics{margin:14px 0 10px;}
+  .test-lyrics summary{
+    cursor:pointer;font-size:16px;font-weight:800;color:var(--sub);padding:10px 0;list-style:none;
+  }
+  .test-lyrics summary::-webkit-details-marker{display:none;}
+  .test-lyrics summary::before{content:"▸ ";color:var(--point);}
+  .test-lyrics[open] summary::before{content:"▾ ";}
+  .test-lyrics summary small{font-weight:600;color:var(--point);}
+  .test-lyrics .prompt{margin:4px 0 0;}
+  .copy-btn.ghost{background:#fff;}
+
+  /* 전환 버튼 */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);}
+  .seg-btn{
+    font:inherit;font-size:17px;font-weight:800;min-height:50px;border:0;border-radius:12px;cursor:pointer;
+    background:transparent;color:var(--sub);line-height:1.3;padding:4px 6px;
+  }
+  .seg-btn[aria-selected="true"]{background:var(--point);color:#fff;}
+  .seg.big .seg-btn{min-height:56px;font-size:16px;}
+  .seg-desc{font-size:16px;color:var(--sub);}
+
+  /* 2주차 팁 카드 */
+  .tip-list{list-style:none;margin:0;padding:0;}
+  .tip-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);}
+  .tip-list li:first-child{border-top:0;padding-top:0;}
+  .tip-list .ico{flex-shrink:0;width:44px;height:44px;border-radius:12px;background:var(--point-soft);display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .tip-list b{display:block;font-size:17px;font-weight:800;}
+  .tip-list div{font-size:16px;color:var(--sub);line-height:1.6;}
+  .tip-list div b{color:var(--ink);}
+  .mini-tags{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;}
+  .mini-tags .tag-btn{min-height:52px;font-size:14px;padding:4px;}
+  .seg.three{grid-template-columns:repeat(3,1fr);}
+  .seg.four{grid-template-columns:repeat(4,1fr);gap:4px;}
+  .seg.four .seg-btn{font-size:16px;padding:4px 2px;}
+  .seg.four .seg-btn small{font-size:12px;}
+  .seg-btn small{display:block;font-size:13px;font-weight:600;}
+  .seg.sub{background:var(--field);}
+  .seg.sub .seg-btn{font-size:15px;min-height:46px;}
+  .seg-desc b{display:block;color:var(--ink);font-weight:800;}
+
+  .style-row{padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;}
+  .card .style-name{margin:0 0 8px;font-size:17px;font-weight:800;}
+  .style-row .prompt{margin-bottom:8px;font-size:15px;}
+  .style-row .copy-btn{min-height:50px;}
+
+  /* 6주차 그림 느낌 썸네일 */
+  .thumb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .thumb-opt{
+    position:relative;font:inherit;cursor:pointer;padding:8px 8px 10px;text-align:center;
+    background:var(--field);border:2px solid var(--line);border-radius:var(--radius);color:var(--ink);
+    display:flex;flex-direction:column;gap:8px;transition:background .15s,border-color .15s;
+  }
+  .thumb{display:block;position:relative;width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#fff;}
+  .thumb img{width:100%;aspect-ratio:1/1;border-radius:8px;object-fit:cover;display:block;}
+  .thumb-emo{display:none;}
+  .thumb.noimg{display:flex;align-items:center;justify-content:center;background:var(--point-soft);}
+  .thumb.noimg .thumb-emo{display:block;font-size:44px;}
+  .thumb-name{font-size:16px;font-weight:800;line-height:1.35;}
+  .thumb-opt[aria-pressed="true"]{background:var(--point-soft);border-color:var(--point);color:var(--point-dark);}
+  .thumb-opt[aria-pressed="true"]::after{
+    content:"✓";position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;
+    background:var(--point);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .text-opts{display:grid;gap:8px;}
+  .text-opt{
+    font:inherit;cursor:pointer;text-align:left;min-height:64px;padding:10px 16px;
+    background:var(--field);border:2px solid var(--line);border-radius:var(--radius);color:var(--ink);
+  }
+  .text-opt b{display:block;font-size:17px;font-weight:800;}
+  .text-opt span{font-size:14px;color:var(--sub);}
+  .text-opt[aria-pressed="true"]{background:var(--point-soft);border-color:var(--point);color:var(--point-dark);}
+
+  /* 홈 화면 */
+  a.brand{text-decoration:none;cursor:pointer;}
+  .home-btn{
+    flex-shrink:0;font:inherit;font-size:15px;font-weight:800;min-height:38px;padding:0 12px;
+    background:#fff;color:var(--point-dark);border:1px solid var(--line);border-radius:999px;cursor:pointer;
+  }
+  .home-btn[hidden]{display:none;}
+  body.home-view .hero{display:block;}
+  .hero{display:none;padding-bottom:10px;}
+  body.home-view main .week, body.home-view .pager{display:none !important;}
+  .home-guide{margin:14px 0 8px;font-size:15px;font-weight:800;color:var(--sub);}
+  .home-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+  .home-card{
+    font:inherit;text-align:left;cursor:pointer;min-height:84px;padding:10px 12px;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);
+    display:flex;flex-direction:column;gap:4px;transition:border-color .15s,background .15s;
+  }
+  .home-card:hover,.home-card:active{border-color:var(--point);background:var(--point-soft);}
+  .hc-week{display:inline-block;align-self:flex-start;font-size:13px;font-weight:800;color:#fff;background:var(--point);padding:2px 10px;border-radius:999px;}
+  .hc-title{font-size:16px;font-weight:800;line-height:1.35;}
+  @media (max-width:360px){ .home-btn{padding:0 9px;font-size:14px;} .week-toggle{padding:0 10px;font-size:14px;} }
+
+  /* 홈 상단 강조 */
+  body.home-view .hero{padding-top:12px;}
+  body.home-view .hero .eyebrow{
+    display:block;background:var(--point);color:#fff;font-size:21px;font-weight:800;line-height:1.4;
+    padding:12px 16px;border-radius:14px;margin:0 0 10px;letter-spacing:-.3px;
+  }
+  body.home-view .hero h1{font-size:27px;line-height:1.3;margin:0;}
+  body.home-view .hero .sub{font-size:16px;margin:4px 0 0;line-height:1.5;}
+  @media (max-height:700px){
+    body.home-view .hero .eyebrow{font-size:19px;padding:9px 14px;}
+    body.home-view .hero h1{font-size:24px;}
+    .home-card{min-height:72px;padding:8px 12px;}
+    .home-guide{margin:10px 0 6px;}
+  }
+
+  /* ===== 차분한 톤 통일 ===== */
+  /* 홈 */
+  .hero-card{
+    background:linear-gradient(135deg,#EEF2FF 0%,#E0F2FE 100%);border:1px solid #DCE5F8;border-radius:20px;
+    padding:18px 18px 16px;
+  }
+  body.home-view .hero{padding-top:12px;}
+  body.home-view .hero .eyebrow{
+    display:inline-block;background:#fff;color:#3730A3;font-size:15px;font-weight:800;line-height:1.4;
+    padding:5px 14px;border-radius:999px;margin:0 0 10px;letter-spacing:0;
+  }
+  body.home-view .hero h1{font-size:26px;line-height:1.3;margin:0;color:#0F172A;}
+  body.home-view .hero .sub{font-size:15px;margin:6px 0 0;line-height:1.5;color:#475569;}
+  .home-guide{margin:14px 2px 8px;font-size:15px;font-weight:800;color:#475569;}
+  .home-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+  .home-card{
+    min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid #E8ECF4;background:#fff;
+    flex-direction:row;align-items:center;gap:12px;
+  }
+  .home-card .hc-week{align-self:center;flex-shrink:0;background:#F1F5F9;color:#475569;font-size:14px;padding:4px 10px;}
+  .home-card .hc-title{flex:1;font-size:17px;line-height:1.35;color:#0F172A;}
+  .hc-arrow{flex-shrink:0;font-size:26px;line-height:1;color:#94A3B8;font-weight:400;}
+  .home-card:hover,.home-card:active{background:#EEF2FF;border-color:#C7D2FE;}
+  .home-card:hover .hc-week{background:#fff;color:var(--point);}
+  @media (max-height:700px){
+    body.home-view .hero h1{font-size:23px;}
+    .hero-card{padding:14px 16px 12px;}
+    .home-card{min-height:46px;padding:6px 14px;}
+    .home-card .hc-title{font-size:16px;}
+    .home-guide{margin:10px 2px 6px;}
+  }
+
+  /* 주차 안쪽 */
+  .card{border-radius:16px;border-color:#E8ECF4;}
+  .badge{background:#EEF2FF;color:var(--point);}
+  .card h3::before{background:#EEF2FF;color:var(--point);}
+  /* 사이트 이동 버튼은 연한 톤으로 */
+  .link-btn{background:#EEF2FF;color:var(--point-dark);border:1px solid #DCE3FB;}
+  .link-btn:hover,.link-btn:active{background:#E0E7FF;}
+  .link-btn .arrow{opacity:1;color:var(--point);}
+  /* 주요 복사 버튼만 인디고 채움 */
+  .copy-btn{background:var(--point);color:#fff;border:1px solid var(--point);}
+  .copy-btn:hover,.copy-btn:active{background:var(--point-dark);border-color:var(--point-dark);}
+  .copy-btn.ghost{background:#fff;color:var(--point);border:1px solid #C7D2FE;}
+  .copy-btn.ghost:hover{background:#EEF2FF;color:var(--point-dark);}
+  .note.warn{background:#EEF2FF;border-color:#DCE3FB;}
+  .tag-btn:hover,.tag-btn:active,.role-btn.on{background:#EEF2FF;}
+  .home-btn{border-color:#E8ECF4;}
+  .studio-bar .bar-btns .link-btn{background:#fff;color:var(--point);border:1px solid #C7D2FE;}
+
+  /* 홈 한 화면 맞춤 */
+  body.home-view .hero{padding-top:10px;padding-bottom:8px;}
+  .hero-card{padding:14px 16px 12px;margin-bottom:10px;}
+  body.home-view .hero .eyebrow{font-size:14px;padding:4px 12px;margin-bottom:8px;}
+  body.home-view .hero h1{font-size:24px;}
+  body.home-view .hero .sub{font-size:14px;margin-top:4px;}
+  .home-card{min-height:48px;padding:6px 14px;}
+  @media (max-height:760px){
+    body.home-view .hero h1{font-size:22px;line-height:1.28;}
+    .home-card{min-height:44px;padding:4px 14px;}
+    .home-card .hc-title{font-size:16px;}
+    .home-card .hc-week{font-size:13px;padding:3px 9px;}
+  }
+
+  /* ===== 홈: 시안 맞춤 ===== */
+  body.home-view .hero{padding-top:12px;padding-bottom:10px;}
+  .hero-card{padding:16px 16px 18px;margin-bottom:0;}
+  body.home-view .hero .eyebrow{font-size:14px;font-weight:600;padding:6px 14px;margin:0 0 12px;}
+  body.home-view .hero h1{font-size:23px;font-weight:600;letter-spacing:-.4px;line-height:1.35;}
+  body.home-view .hero .sub{font-size:14px;font-weight:500;margin-top:8px;}
+  .home-head{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:14px;font-weight:600;color:#64748B;}
+  .home-head span:last-child{font-weight:500;color:#94A3B8;}
+  .home-grid{gap:10px;}
+  .home-card{min-height:56px;padding:0 14px;gap:14px;border-radius:14px;}
+  .home-card .hc-week{border-radius:10px;font-size:14px;font-weight:600;padding:6px 10px;}
+  .home-card .hc-title{font-size:16px;font-weight:500;}
+  .hc-arrow{font-size:22px;color:#A0AEC0;}
+  .home-card.current{border-color:#818CF8;background:#F8FAFF;}
+  .home-card.current .hc-week{background:#EEF2FF;color:var(--point);}
+  @media (max-height:760px){
+    body.home-view .hero h1{font-size:21px;}
+    .hero-card{padding:12px 14px 14px;}
+    body.home-view .hero .eyebrow{margin-bottom:8px;}
+    .home-head{margin:10px 2px 6px;}
+    .home-grid{gap:8px;}
+    .home-card{min-height:46px;}
+    .home-card .hc-week{padding:4px 9px;font-size:13px;}
+  }
+
+  .week-toggle{background:#fff;color:#334155;border:1px solid #E2E8F0;font-weight:600;}
+  body.home-view .topbar{border-bottom-color:transparent;}
+  .brand-text{font-weight:600;}
+
+  /* ===== 안쪽 버튼·카드: 홈과 같은 톤 ===== */
+  .link-btn,.studio-bar .bar-btns .link-btn{
+    background:#FFFFFF;color:#1E293B;border:1px solid #E2E8F0;border-radius:14px;font-weight:800;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .link-btn:hover,.link-btn:active,.studio-bar .bar-btns .link-btn:hover{background:#FFFFFF;border-color:#4F46E5;box-shadow:0 0 0 2px #EEF2FF;}
+  .link-btn .arrow{color:#94A3B8;}
+  .copy-btn,.next-btn,.next-btn.ready,.bar-btns .copy-btn{
+    background:#4F46E5;color:#fff;border:1px solid #4F46E5;
+  }
+  .copy-btn:hover,.copy-btn:active,.next-btn:hover,.bar-btns .copy-btn:hover{background:#4338CA;border-color:#4338CA;color:#fff;}
+  .next-btn{font-weight:800;}
+  .pager button#next{background:#4F46E5;color:#fff;border-color:#4F46E5;}
+  .pager button{border-radius:14px;}
+  .check label,.field input,.field textarea{background:#FFFFFF;border-color:#E8ECF4;}
+  .check label{border-radius:14px;}
+  .field input:focus,.field textarea:focus{border-color:#4F46E5;}
+
+  .link-btn,.studio-bar .bar-btns .link-btn{background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;}
+  .link-btn:hover,.link-btn:active,.studio-bar .bar-btns .link-btn:hover{background:#E0E7FF;border-color:#4F46E5;box-shadow:none;}
+  .link-btn .arrow{color:#6366F1;}
+  .link-btn.app{white-space:nowrap;font-size:18px;}
+
+  #toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:var(--point-dark);color:#fff;font-size:18px;font-weight:700;
+    padding:14px 26px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:99;max-width:92vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:360px){
+    body{font-size:18px;}
+    .tab-btn{font-size:16px;}
+    .hero h1{font-size:27px;}
+    .tag-grid{grid-template-columns:1fr;}
+  }
+
+  /* ===== 16회차 전용 ===== */
+  .brand-ico{width:28px;height:28px;border-radius:8px;background:#4F46E5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;}
+  .brand .brand-text{overflow:hidden;text-overflow:ellipsis;}
+  .brand img.brand-logo{width:30px;height:30px;display:block;flex-shrink:0;object-fit:contain;}
+  footer img{width:36px;height:36px;border-radius:0;display:block;margin:0 auto 8px;}
+  .month-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 0 0;}
+  .month-btn{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1px solid #E2E8F0;background:#fff;color:#475569;border-radius:999px;cursor:pointer;}
+  .month-btn[aria-selected="true"]{background:#EEF2FF;border-color:#C7D2FE;color:#3730A3;font-weight:800;}
+  .topbar.collapsed .month-row{padding:0;visibility:hidden;}
+  .home-head:first-of-type{margin-top:16px;}
+  .home-head{margin-top:20px;}
+  .plain-ul{margin:0;padding-left:20px;}
+  .plain-ul li{margin:0 0 8px;font-size:17px;line-height:1.65;}
+  .plain-ul li:last-child{margin-bottom:0;}
+  .note ul li{margin-bottom:4px;}
+  .seg.four{grid-template-columns:repeat(4,1fr);}
+  .seg-panel > .prompt{margin-top:4px;}
+  .tag-grid .tag-btn span{font-weight:500;}
+  /* 퀴즈 */
+  .quiz{padding:14px 0;border-top:1px solid var(--line);}
+  .quiz:first-of-type{border-top:0;padding-top:4px;}
+  .quiz-q{margin:0 0 10px !important;font-size:17px;}
+  .quiz-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .quiz-btn{font:inherit;font-size:22px;font-weight:800;min-height:52px;border-radius:14px;border:1px solid #E2E8F0;background:#fff;color:#334155;cursor:pointer;}
+  .quiz-btn.right{background:#ECFDF5;border-color:#10B981;color:#047857;}
+  .quiz-btn.wrong{background:#FEF2F2;border-color:#F87171;color:#B91C1C;}
+  .quiz-why{margin:10px 0 0 !important;padding:10px 12px;border-radius:12px;background:#F8FAFC;font-size:16px;color:#334155;}
+  body.w-studio #toast{bottom:140px;}
+  .card > .link-btn:first-of-type{margin-top:12px;}
+  .card .steps + .link-btn, .card .prompt + .copy-btn + .link-btn{margin-top:10px;}
+</style>
+</head>
+<body class="home-view">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <a href="#home" class="brand" id="go-home-logo" aria-label="홈으로"><img class="brand-logo" src="data:image/png;base64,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" alt="뮤즈온 로고"><span class="brand-text">MuseOn Academy</span></a>
+      <button type="button" class="home-btn" id="go-home" hidden>⌂ 홈으로</button>
+      <button type="button" class="week-toggle" id="week-toggle" aria-expanded="true" aria-controls="tab-nav"><span id="week-now"></span>회차 선택 <span class="caret">▾</span></button>
+    </div>
+    <div class="tab-wrap"><nav id="tab-nav" aria-label="회차 선택">
+      <div class="month-row" role="tablist"><button type="button" class="month-btn" data-month="1" aria-selected="false">1개월</button><button type="button" class="month-btn" data-month="2" aria-selected="false">2개월</button><button type="button" class="month-btn" data-month="3" aria-selected="false">3개월</button><button type="button" class="month-btn" data-month="4" aria-selected="false">4개월</button></div>
+      <div class="tab-grid" role="tablist"><button type="button" class="tab-btn" data-slot="0">1회</button><button type="button" class="tab-btn" data-slot="1">2회</button><button type="button" class="tab-btn" data-slot="2">3회</button><button type="button" class="tab-btn" data-slot="3">4회</button></div>
+    </nav></div>
+  </div>
+</div>
+
+<div class="topbar-spacer" id="topbar-spacer"></div>
+<section class="hero">
+  <div class="hero-card">
+  <p class="eyebrow">16회 과정 · 스마트폰 실습</p>
+  <h1>스마트폰 AI 작사·작곡 스튜디오</h1>
+  <p class="sub">스마트폰과 이어폰만 있으면 누구나 따라 할 수 있어요</p>
+  </div>
+  <div class="home-head"><span>1개월 · AI 음악 첫걸음</span><span>1~4회차</span></div>
+  <div class="home-grid">
+    <button type="button" class="home-card" data-go="1"><span class="hc-week">1회차</span><span class="hc-title">원리와 저작권·안전</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="2"><span class="hc-week">2회차</span><span class="hc-title">한 줄로 첫 곡 만들기</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="3"><span class="hc-week">3회차</span><span class="hc-title">내 이야기 작사법</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="4"><span class="hc-week">4회차</span><span class="hc-title">수노 핵심 기능</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+  </div>
+  <div class="home-head"><span>2개월 · 나만의 첫 노래</span><span>5~8회차</span></div>
+  <div class="home-grid">
+    <button type="button" class="home-card" data-go="5"><span class="hc-week">5회차</span><span class="hc-title">활동지로 첫 노래</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="6"><span class="hc-week">6회차</span><span class="hc-title">4요소 스타일 설계</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="7"><span class="hc-week">7회차</span><span class="hc-title">장르별 편곡 실습</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="8"><span class="hc-week">8회차</span><span class="hc-title">중간 점검·발음 교정</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+  </div>
+  <div class="home-head"><span>3개월 · 테마 싱글 만들기</span><span>9~12회차</span></div>
+  <div class="home-grid">
+    <button type="button" class="home-card" data-go="9"><span class="hc-week">9회차</span><span class="hc-title">테마 싱글 기획</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="10"><span class="hc-week">10회차</span><span class="hc-title">사운드 찾기와 다듬기</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="11"><span class="hc-week">11회차</span><span class="hc-title">보컬과 곡 전개 변형</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="12"><span class="hc-week">12회차</span><span class="hc-title">같은 가사 다른 장르</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+  </div>
+  <div class="home-head"><span>4개월 · 앨범과 발표회</span><span>13~16회차</span></div>
+  <div class="home-grid">
+    <button type="button" class="home-card" data-go="13"><span class="hc-week">13회차</span><span class="hc-title">저작권과 안전한 활용</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="14"><span class="hc-week">14회차</span><span class="hc-title">앨범 표지 만들기</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="15"><span class="hc-week">15회차</span><span class="hc-title">음원 유통과 공동앨범</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="home-card" data-go="16"><span class="hc-week">16회차</span><span class="hc-title">발표회 및 수료</span><span class="hc-arrow" aria-hidden="true">›</span></button>
+  </div>
+</section>
+
+<main class="wrap">
+
+<!-- ============ 1회차 ============ -->
+<section class="week" id="s-1" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">1개월 · 1회차</span>
+    <h2 class="week-title">AI 음악 창작의 원리와 저작권·안전 가이드</h2>
+    <p class="week-desc">오늘은 AI가 노래를 만드는 원리를 알아보고, 스마트폰에 필요한 앱을 준비합니다.</p>
+  </div>
+
+  <div class="card">
+    <h3>AI 음악은 이렇게 만들어져요</h3>
+    <ol class="steps">
+      <li><b>챗GPT = AI 작사가</b><br>내 이야기를 들려주면 가사를 써 줘요.</li>
+      <li><b>수노(Suno) = AI 작곡가</b><br>가사와 원하는 느낌을 넣으면 노래를 만들어 줘요.</li>
+      <li><b>프롬프트 = 작곡 의뢰서</b><br>AI에게 보내는 부탁 글이에요. 이 스튜디오의 [복사하기] 버튼이 의뢰서를 대신 써 줘요.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>사례 감상하며 들어 보기</h3>
+    <p>강사가 들려주는 AI 노래를 들으면서 아래 네 가지만 귀 기울여 보세요.</p>
+    <ul class="check" data-list="s1-listen">
+      <li><label><input type="checkbox"><span>어떤 장르일까요? (트로트·발라드·포크…)</span></label></li>
+      <li><label><input type="checkbox"><span>남자 목소리일까요, 여자 목소리일까요?</span></label></li>
+      <li><label><input type="checkbox"><span>빠른 노래일까요, 느린 노래일까요?</span></label></li>
+      <li><label><input type="checkbox"><span>가장 기억에 남는 가사 한 줄은?</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+  <div class="card">
+    <h3>필수 앱 설치하기</h3>
+    <p class="mini-label" style="margin-top:14px">Google Chrome(크롬) 앱 <small>구글 계정 만들기·한국어 번역용</small></p>
+    <a class="link-btn app" href="https://play.google.com/store/apps/details?hl=ko&id=com.android.chrome" target="_blank" rel="noopener">Chrome 갤럭시(안드로이드) <span class="arrow">↗</span></a>
+    <a class="link-btn app" href="https://apps.apple.com/kr/app/id535886823" target="_blank" rel="noopener">Chrome 아이폰 <span class="arrow">↗</span></a>
+    <p class="mini-label" style="margin-top:14px">ChatGPT 앱 <small>AI 작사가</small></p>
+    <a class="link-btn app" href="https://play.google.com/store/apps/details?hl=ko&id=com.openai.chatgpt" target="_blank" rel="noopener">ChatGPT 갤럭시(안드로이드) <span class="arrow">↗</span></a>
+    <a class="link-btn app" href="https://apps.apple.com/kr/app/id6448311069" target="_blank" rel="noopener">ChatGPT 아이폰 <span class="arrow">↗</span></a>
+    <p class="mini-label" style="margin-top:14px">Suno 앱 <small>AI 작곡가</small></p>
+    <a class="link-btn app" href="https://play.google.com/store/apps/details?hl=ko&id=com.suno.android" target="_blank" rel="noopener">Suno 갤럭시(안드로이드) <span class="arrow">↗</span></a>
+    <a class="link-btn app" href="https://apps.apple.com/kr/app/id6480136315" target="_blank" rel="noopener">Suno 아이폰 <span class="arrow">↗</span></a>
+    <p class="seg-desc" style="margin:12px 0 0">웹으로 쓰고 싶을 때는 chatgpt.com 또는 suno.com으로 바로 접속하셔도 됩니다.</p>
+  </div>
+
+  <div class="card">
+    <h3>스마트폰 실습 환경 설정</h3>
+    <ul class="check" data-list="s1-setup">
+      <li><label><input type="checkbox"><span>구글 아이디(지메일)와 비밀번호 확인하기</span></label></li>
+      <li><label><input type="checkbox"><span>크롬 앱 설치하기</span></label></li>
+      <li><label><input type="checkbox"><span>챗GPT 앱에서 [Google로 계속하기]로 로그인</span></label></li>
+      <li><label><input type="checkbox"><span>수노 앱에서 [Google로 계속하기]로 로그인</span></label></li>
+      <li><label><input type="checkbox"><span>이어폰을 연결하고 소리가 잘 들리는지 확인</span></label></li>
+      <li><label><input type="checkbox"><span>휴대폰 글자를 크게 하기 (설정 → 디스플레이 → 글자 크기)</span></label></li>
+      <li><label><input type="checkbox"><span>휴대폰 저장 공간이 넉넉한지 확인</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+  <div class="note warn">
+    <strong>저작권·안전 가이드 5가지</strong>
+    <ul><li>무료로 만든 곡은 <b>개인 감상용</b>이에요. 판매나 음원 발매는 유료 플랜 기간에 만든 곡만 할 수 있어요.</li><li>유명 가수 이름이나 남의 노래 가사를 그대로 넣지 마세요.</li><li>녹음은 <b>내 목소리만</b> 써요. 다른 사람 목소리는 허락 없이 쓰지 않아요.</li><li>가사에 주민번호·주소·전화번호 같은 개인정보를 넣지 마세요.</li><li>수노 앱은 판매자(개발자) 이름이 <b>Suno, Inc.</b>인지 꼭 확인하세요. 비슷한 가짜 앱이 많아요. 아이폰은 iOS 18 이상에서 설치돼요.</li></ul>
+  </div>
+
+</section>
+
+<!-- ============ 2회차 ============ -->
+<section class="week" id="s-2" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">1개월 · 2회차</span>
+    <h2 class="week-title">한 줄 문장으로 배우는 첫 AI 음원 생성</h2>
+    <p class="week-desc">버튼 몇 개만 누르면 수노에 넣을 한 줄 의뢰서가 완성돼요. 오늘 첫 곡을 만들어 봅니다.</p>
+  </div>
+
+  <div class="card">
+    <h3>수노 화면 익히기</h3>
+    <ol class="steps">
+      <li><b>수노 앱 열기</b><br>아래쪽 [+] 또는 [만들기(Create)] 버튼을 눌러요.</li>
+      <li><b>간단 모드 고르기</b><br>위쪽에서 'Simple(간단)'을 골라요. 설명 칸이 하나만 보여요.</li>
+      <li><b>한 줄 붙여넣기</b><br>아래에서 만든 한 줄 의뢰서를 복사해서 설명 칸을 길게 눌러 붙여넣어요.</li>
+      <li><b>만들기</b><br>[만들기(Create)]를 누르면 1~2분 뒤 노래 2곡이 만들어져요.</li>
+      <li><b>들어 보고 고르기</b><br>두 곡을 이어폰으로 들어 보고 마음에 드는 곡을 골라요.</li>
+    </ol>
+    <p class="seg-desc" style="margin:12px 0 0">메뉴 이름과 위치는 앱 업데이트에 따라 조금 다를 수 있어요. 헷갈리면 손을 들어 강사에게 물어보세요.</p>
+  </div>
+
+  <div class="card">
+    <h3>한 줄 의뢰서 만들기</h3>
+    <div class="field">
+      <label for="f-one-who">1. 누구에게 들려줄 노래인가요? <span class="hint">버튼을 누르거나 직접 적어요</span></label>
+      <div class="chips" data-chipfor="one.who" data-single="1">
+        <button type="button" class="chip" aria-pressed="false">나 자신</button>
+        <button type="button" class="chip" aria-pressed="false">우리 엄마</button>
+        <button type="button" class="chip" aria-pressed="false">남편</button>
+        <button type="button" class="chip" aria-pressed="false">아내</button>
+        <button type="button" class="chip" aria-pressed="false">손주</button>
+        <button type="button" class="chip" aria-pressed="false">친구</button>
+      </div>
+      <input id="f-one-who" data-bf="one.who" placeholder="예: 우리 엄마">
+    </div>
+    <div class="field">
+      <label for="f-one-genre">2. 장르</label>
+      <div class="chips" data-chipfor="one.genre" data-single="1">
+        <button type="button" class="chip" aria-pressed="false">트로트</button>
+        <button type="button" class="chip" aria-pressed="false">발라드</button>
+        <button type="button" class="chip" aria-pressed="false">포크</button>
+        <button type="button" class="chip" aria-pressed="false">동요</button>
+        <button type="button" class="chip" aria-pressed="false">댄스</button>
+      </div>
+      <input id="f-one-genre" data-bf="one.genre" placeholder="예: 트로트">
+    </div>
+    <div class="field">
+      <label for="f-one-mood">3. 분위기 <span class="hint">여러 개 골라도 돼요</span></label>
+      <div class="chips" data-chipfor="one.mood">
+        <button type="button" class="chip" aria-pressed="false">따뜻한</button>
+        <button type="button" class="chip" aria-pressed="false">신나는</button>
+        <button type="button" class="chip" aria-pressed="false">그리운</button>
+        <button type="button" class="chip" aria-pressed="false">희망찬</button>
+        <button type="button" class="chip" aria-pressed="false">잔잔한</button>
+      </div>
+      <input id="f-one-mood" data-bf="one.mood" placeholder="예: 따뜻한">
+    </div>
+    <div class="field">
+      <label for="f-one-about">4. 노래 내용 한 줄</label>
+      <input id="f-one-about" data-bf="one.about" placeholder="예: 새벽마다 도시락을 싸 주시던 엄마">
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>완성된 한 줄 의뢰서</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에 적은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" data-bout="one"></pre>
+    <button class="copy-btn" data-bcopy="one">한 줄 의뢰서 복사하기</button>
+    <a class="link-btn" href="https://suno.com" target="_blank" rel="noopener">Suno 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>내 곡 휴대폰에 저장하기</h3>
+    <ol class="steps">
+      <li><b>아이폰</b><br>곡 옆 [⋯] → [공유] → '파일에 저장'을 누르면 '파일' 앱에 저장돼요.</li>
+      <li><b>갤럭시(안드로이드)</b><br>곡 옆 [⋯] → [다운로드] → MP3를 누르면 '내 파일' 앱의 다운로드 폴더에 저장돼요.</li>
+      <li><b>앱에서 안 될 때</b><br>크롬(아이폰은 사파리)에서 suno.com에 들어가 같은 방법으로 저장해요.</li>
+    </ol>
+    <p class="seg-desc" style="margin:12px 0 0">메뉴 이름과 위치는 앱 업데이트에 따라 조금 다를 수 있어요. 헷갈리면 손을 들어 강사에게 물어보세요.</p>
+  </div>
+
+  <div class="card">
+    <h3>오늘의 목표</h3>
+    <ul class="check" data-list="s2-goal">
+      <li><label><input type="checkbox"><span>한 줄 의뢰서로 노래 2곡 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>마음에 드는 곡 1곡 고르기</span></label></li>
+      <li><label><input type="checkbox"><span>휴대폰에 저장하기</span></label></li>
+      <li><label><input type="checkbox"><span>옆 사람과 서로 들어 보기</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 3회차 ============ -->
+<section class="week" id="s-3" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">1개월 · 3회차</span>
+    <h2 class="week-title">내 이야기 작사법과 노래 구조 설계</h2>
+    <p class="week-desc">뻔한 표현을 덜어내고 나만의 장면을 담아, 1절·후렴·2절 구조에 맞춘 가사를 완성해요.</p>
+  </div>
+
+  <div class="note ok">
+    <strong>좋은 가사의 비밀 3가지</strong>
+    <ul><li><b>장면을 그려요</b> "사랑해" 대신 "퇴근길 버스에서 보낸 문자"처럼 눈에 보이는 장면을 써요.</li><li><b>뻔한 말은 덜어내요</b> 보고 싶다, 눈물, 사랑 같은 흔한 말보다 나만 아는 기억을 넣어요.</li><li><b>구조를 맞춰요</b> 1절은 이야기, 후렴은 하고 싶은 말, 2절은 다른 장면으로 채워요.</li></ul>
+  </div>
+
+  <div class="card">
+    <h3>노래 구조 한눈에 보기</h3>
+    <p>버튼을 누르면 태그가 복사되고 아래에 역할이 보여요.</p>
+    <div class="tag-grid">
+      <button class="tag-btn role-btn" data-copy="[Intro]" data-role="[Intro] 전주 · 노래가 시작되기 전 악기 연주로 분위기를 여는 부분이에요. 가사는 비워 둬요.">[Intro]<span>전주 · 분위기 열기</span></button>
+      <button class="tag-btn role-btn" data-copy="[Verse]" data-role="[Verse] 1·2절 · 상황과 이야기를 차분하게 풀어 주는 부분이에요.">[Verse]<span>1·2절 · 이야기 풀기</span></button>
+      <button class="tag-btn role-btn" data-copy="[Pre-Chorus]" data-role="[Pre-Chorus] 다리 · 후렴 바로 앞에서 감정을 끌어올리는 부분이에요.">[Pre-Chorus]<span>다리 · 감정 올리기</span></button>
+      <button class="tag-btn role-btn" data-copy="[Chorus]" data-role="[Chorus] 후렴 · 가장 하고 싶은 말이 반복되는 노래의 하이라이트예요.">[Chorus]<span>후렴 · 핵심·하이라이트</span></button>
+      <button class="tag-btn role-btn" data-copy="[Bridge]" data-role="[Bridge] 전환 · 후반부에 분위기를 바꿔 주는 부분이에요.">[Bridge]<span>전환 · 반전·쉼표</span></button>
+      <button class="tag-btn role-btn" data-copy="[Outro]" data-role="[Outro] 마무리 · 여운을 남기며 노래를 끝맺는 부분이에요.">[Outro]<span>마무리 · 여운 남기기</span></button>
+    </div>
+    <div class="role-panel idle" id="role-panel">궁금한 부분의 버튼을 눌러 보세요</div>
+    <p class="mini-label" style="margin-top:14px">기본 순서 <small>한 번에 복사</small></p>
+    <p class="flow">[Verse 1] → [Pre-Chorus] → [Chorus] → [Verse 2] → [Chorus] → [Bridge] → [Chorus] → [Outro]</p>
+    <pre class="prompt" id="p-structure">[Verse 1]
+
+[Pre-Chorus]
+
+[Chorus]
+
+[Verse 2]
+
+[Chorus]
+
+[Bridge]
+
+[Chorus]
+
+[Outro]</pre>
+    <button class="copy-btn" data-target="p-structure">기본 순서 복사</button>
+  </div>
+
+  <div class="card">
+    <h3>AI 작사가에게 가사 부탁하기</h3>
+    <div class="seg big" role="tablist" data-seg="lyr-m">
+      <button type="button" class="seg-btn" data-show="lyr-m1" aria-selected="true">직접 입력해서 복사</button>
+      <button type="button" class="seg-btn" data-show="lyr-m2" aria-selected="false">종이 사진 찍어 보내기</button>
+    </div>
+    <div class="seg-panel" id="lyr-m1">
+    <div class="field">
+      <label for="f-lyr-topic">1. 주제/이야기</label>
+      <input id="f-lyr-topic" data-bf="lyr.topic" placeholder="예: 서른 해 함께한 아내에게 고마운 마음">
+    </div>
+    <div class="field">
+      <label for="f-lyr-genre">2. 장르</label>
+      <div class="chips" data-chipfor="lyr.genre" data-single="1">
+        <button type="button" class="chip" aria-pressed="false">발라드</button>
+        <button type="button" class="chip" aria-pressed="false">트로트</button>
+        <button type="button" class="chip" aria-pressed="false">댄스</button>
+        <button type="button" class="chip" aria-pressed="false">인디</button>
+        <button type="button" class="chip" aria-pressed="false">팝송</button>
+      </div>
+      <input id="f-lyr-genre" data-bf="lyr.genre" placeholder="예: 발라드">
+    </div>
+    <div class="field">
+      <label for="f-lyr-mood">3. 분위기 <span class="hint">여러 개 골라도 돼요</span></label>
+      <div class="chips" data-chipfor="lyr.mood">
+        <button type="button" class="chip" aria-pressed="false">따뜻한</button>
+        <button type="button" class="chip" aria-pressed="false">신나는</button>
+        <button type="button" class="chip" aria-pressed="false">그리운</button>
+        <button type="button" class="chip" aria-pressed="false">감동적인</button>
+        <button type="button" class="chip" aria-pressed="false">희망찬</button>
+      </div>
+      <input id="f-lyr-mood" data-bf="lyr.mood" placeholder="예: 따뜻한">
+    </div>
+    <div class="field">
+      <label for="f-lyr-feel">4. 주인공의 감정</label>
+      <input id="f-lyr-feel" data-bf="lyr.feel" placeholder="예: 미안함과 고마움">
+    </div>
+    <div class="field">
+      <label for="f-lyr-words">5. 꼭 넣고 싶은 단어</label>
+      <input id="f-lyr-words" data-bf="lyr.words" placeholder="예: 새벽 버스, 된장찌개">
+    </div>
+    <div style="height:6px"></div>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에 적은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" data-bout="lyr"></pre>
+    <button class="copy-btn" data-bcopy="lyr">완성된 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+    </div>
+    <div class="seg-panel" id="lyr-m2" hidden>
+    <ol class="steps">
+      <li><b>챗GPT 열기</b><br>아래 [ChatGPT 바로 열기]를 눌러요.</li>
+      <li><b>사진 첨부</b><br>입력창 왼쪽 <b>+</b> 버튼 → 사진 → 종이 메모 사진을 골라요.</li>
+      <li><b>프롬프트 붙여넣기</b><br>[손글씨 프롬프트 복사하기]를 누르고 입력창을 길게 눌러 붙여넣어요.</li>
+      <li><b>보내기</b><br>사진과 프롬프트가 함께 있는지 확인하고 보내요.</li>
+    </ol>
+    <pre class="prompt" id="p-photo">첨부한 손글씨 메모를 바탕으로 아래 9가지 [작사 조건]을 지켜 Suno용 노래 가사를 만들어 줘.
+
+[작사 조건]
+1. 입력된 주제, 장르, 분위기, 감정을 바탕으로 자연스럽고 공감할 수 있는 가사를 작성한다.
+2. 장르에 어울리는 송폼을 구성하며, 다음 구조를 기본으로 한다. (Verse 4행×2문단 8행, Pre-Chorus 4행 1문단, Chorus 4행×2문단 8행, Bridge 4행 1문단, Intro/Outro/간주 필요시 구성)
+3. 한 행은 8~12음절을 기본으로 하되 장르와 템포에 따라 조절한다. 각 문단의 1·3행, 2·4행은 음절 길이를 비슷하게 맞춘다.
+4. 발음하기 쉬운 단어를 사용하고, 자연스러운 호흡과 리듬을 고려한다. 음절을 맞추기 위해 어색한 표현을 사용하지 않는다.
+5. 후렴은 짧고 기억하기 쉬운 핵심 문장을 활용하여 중독성을 높인다.
+6. 지나치게 익숙한 표현을 줄이고, 주인공의 감정과 상황이 자연스럽게 드러나도록 작성한다.
+7. [Verse 1], [Pre-Chorus], [Chorus], [Bridge] 등 영문 태그로 구간을 표시하고, 반복되는 후렴도 생략하지 않는다.
+8. 전체 가사가 지나치게 길어지지 않도록 구성하고, 완성 후 음절과 문장의 자연스러움을 검수한다.
+9. 노래 제목과 Suno용 전체 가사를 각각의 코드 블록으로 출력하며, 별도의 설명은 하지 않는다.</pre>
+    <button class="copy-btn" data-target="p-photo">손글씨 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>마음에 안 들면 이렇게 부탁해요</h3>
+    <p>챗GPT 대화창에 이어서 붙여넣으세요.</p>
+    <div class="tag-grid" style="grid-template-columns:repeat(1,1fr)">
+      <button class="tag-btn" data-copy="후렴을 더 쉽고 짧게 바꿔줘">후렴을 더 쉽고 짧게 바꿔줘<span>후렴 다듬기</span></button>
+      <button class="tag-btn" data-copy="2절은 다른 장면으로 바꿔줘">2절은 다른 장면으로 바꿔줘<span>2절 바꾸기</span></button>
+      <button class="tag-btn" data-copy="뻔한 표현을 더 구체적인 장면으로 바꿔줘">뻔한 표현을 더 구체적인 장면으로 바꿔줘<span>표현 다듬기</span></button>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 4회차 ============ -->
+<section class="week" id="s-4" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">1개월 · 4회차</span>
+    <h2 class="week-title">작곡 AI 핵심 기능 따라하기</h2>
+    <p class="week-desc">가사 일부만 고치기, 반주(MR) 만들기, 내 목소리 녹음까지 수노의 핵심 기능 세 가지를 익혀요.</p>
+  </div>
+
+  <div class="card">
+    <h3>가사 일부 고치기</h3>
+    <div class="seg " role="tablist" data-seg="fix-m">
+      <button type="button" class="seg-btn" data-show="fix-a" aria-selected="true">다시 만들기</button>
+      <button type="button" class="seg-btn" data-show="fix-b" aria-selected="false">한 구간만 바꾸기</button>
+    </div>
+    <div class="seg-panel" id="fix-a">
+    <ol class="steps">
+      <li><b>Custom(사용자 지정) 모드 켜기</b><br>만들기 화면 위쪽에서 Custom을 골라요. 가사 칸과 스타일 칸이 따로 보여요.</li>
+      <li><b>고칠 줄만 바꾸기</b><br>가사 칸에서 마음에 안 드는 줄만 고쳐요. 나머지는 그대로 둬요.</li>
+      <li><b>같은 스타일로 만들기</b><br>스타일 칸은 그대로 두고 [만들기]를 눌러요.</li>
+    </ol>
+    </div>
+    <div class="seg-panel" id="fix-b" hidden>
+    <ol class="steps">
+      <li><b>곡 메뉴 열기</b><br>이미 만든 곡 옆 [⋯]을 눌러요.</li>
+      <li><b>편집(Edit) 고르기</b><br>편집 메뉴에서 바꿀 구간(예: 후렴)을 골라요.</li>
+      <li><b>새 가사 넣기</b><br>그 구간의 가사만 고치고 다시 만들어요. 나머지 부분은 그대로 남아요.</li>
+    </ol>
+    </div>
+    <p class="seg-desc" style="margin:12px 0 0">메뉴 이름과 위치는 앱 업데이트에 따라 조금 다를 수 있어요. 헷갈리면 손을 들어 강사에게 물어보세요.</p>
+  </div>
+
+  <div class="card">
+    <h3>반주(MR) 만들기</h3>
+    <ol class="steps">
+      <li><b>가장 쉬운 방법</b><br>Custom 모드에서 'Instrumental(연주곡)' 스위치를 켜고 같은 스타일로 만들어요. 노래 없이 반주만 나와요.</li>
+      <li><b>꼭 알아두세요</b><br>Instrumental 스위치는 <b>새로운 연주곡</b>을 만들어요. 내 노래와 똑같은 반주가 필요하면 아래 방법을 써요.</li>
+      <li><b>유료 플랜이라면</b><br>곡 옆 [⋯] → Get Stems(스템 받기)를 누르면 보컬과 반주가 나뉜 파일을 받을 수 있어요.</li>
+    </ol>
+    <p class="mini-label" style="margin-top:14px">가사 칸에 넣는 간주 태그 <small>눌러서 복사</small></p>
+    <div class="tag-grid" style="grid-template-columns:repeat(3,1fr)">
+      <button class="tag-btn" data-copy="[Instrumental]">[Instrumental]<span>간주</span></button>
+      <button class="tag-btn" data-copy="[Piano Solo]">[Piano Solo]<span>피아노 독주</span></button>
+      <button class="tag-btn" data-copy="[Guitar Solo]">[Guitar Solo]<span>기타 독주</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>내 목소리 녹음 실습</h3>
+    <ol class="steps">
+      <li><b>조용한 곳에서</b><br>이어폰을 끼고 주변 소리가 적은 곳으로 가요.</li>
+      <li><b>녹음 버튼 누르기</b><br>만들기 화면에서 오디오(마이크) 버튼을 눌러요.</li>
+      <li><b>10~30초 불러 보기</b><br>좋아하는 멜로디를 흥얼거리거나 짧게 노래해요.</li>
+      <li><b>노래로 만들기</b><br>녹음을 끝내고 스타일을 고른 뒤 [만들기]를 눌러요. 내 흥얼거림이 노래로 바뀌어요.</li>
+    </ol>
+    <p class="seg-desc" style="margin:12px 0 0">다른 사람 목소리나 유명 가수 노래를 녹음해서 올리지 마세요. 메뉴 이름과 위치는 앱 업데이트에 따라 조금 다를 수 있어요. 헷갈리면 손을 들어 강사에게 물어보세요.</p>
+  </div>
+
+  <div class="card">
+    <h3>오늘의 목표</h3>
+    <ul class="check" data-list="s4-goal">
+      <li><label><input type="checkbox"><span>가사 한 줄 고쳐서 다시 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>Instrumental로 연주곡 1곡 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>내 목소리 녹음해서 노래 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>마음에 드는 곡 휴대폰에 저장</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 5회차 ============ -->
+<section class="week" id="s-5" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">2개월 · 5회차</span>
+    <h2 class="week-title">주제 활동지로 만드는 나만의 첫 노래</h2>
+    <p class="week-desc">활동지에 다짐과 목표를 적으면, 나에게 주는 응원가 가사와 음원이 완성돼요.</p>
+  </div>
+
+  <div class="card">
+    <h3>나의 주제 활동지</h3>
+    <div class="field">
+      <label for="f-act-vow">① 올해 나의 다짐</label>
+      <input id="f-act-vow" data-bf="act.vow" placeholder="예: 하루 30분 걷기">
+    </div>
+    <div class="field">
+      <label for="f-act-goal">② 꼭 이루고 싶은 목표</label>
+      <input id="f-act-goal" data-bf="act.goal" placeholder="예: 손주에게 내 노래 들려주기">
+    </div>
+    <div class="field">
+      <label for="f-act-scene">③ 목표를 생각하면 떠오르는 장면</label>
+      <input id="f-act-scene" data-bf="act.scene" placeholder="예: 거실에서 손주와 함께 노래 부르는 모습">
+    </div>
+    <div class="field">
+      <label for="f-act-word">④ 나에게 해 주고 싶은 한마디</label>
+      <input id="f-act-word" data-bf="act.word" placeholder="예: 늦어도 괜찮아, 잘하고 있어">
+    </div>
+    <div class="field">
+      <label for="f-act-genre">⑤ 장르</label>
+      <div class="chips" data-chipfor="act.genre" data-single="1">
+        <button type="button" class="chip" aria-pressed="false">트로트</button>
+        <button type="button" class="chip" aria-pressed="false">발라드</button>
+        <button type="button" class="chip" aria-pressed="false">포크</button>
+        <button type="button" class="chip" aria-pressed="false">댄스</button>
+        <button type="button" class="chip" aria-pressed="false">동요</button>
+      </div>
+      <input id="f-act-genre" data-bf="act.genre" placeholder="예: 트로트">
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>응원가 가사 프롬프트</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에 적은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" data-bout="act"></pre>
+    <button class="copy-btn" data-bcopy="act">완성된 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>가사를 노래로 만들기</h3>
+    <ol class="steps">
+      <li><b>가사 받기</b><br>챗GPT가 써 준 가사에서 어색한 줄은 직접 고쳐요.</li>
+      <li><b>수노 Custom 모드</b><br>가사 칸에 가사를, 스타일 칸에 장르(예: 트로트)를 넣어요.</li>
+      <li><b>만들기</b><br>두 곡이 나오면 들어 보고 마음에 드는 곡을 저장해요.</li>
+    </ol>
+    <a class="link-btn" href="https://suno.com" target="_blank" rel="noopener">Suno 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>오늘의 목표</h3>
+    <ul class="check" data-list="s5-goal">
+      <li><label><input type="checkbox"><span>활동지 5칸 채우기</span></label></li>
+      <li><label><input type="checkbox"><span>챗GPT로 응원가 가사 받기</span></label></li>
+      <li><label><input type="checkbox"><span>수노로 노래 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>내 첫 노래 휴대폰에 저장</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 6회차 ============ -->
+<section class="week" id="s-6" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">2개월 · 6회차</span>
+    <h2 class="week-title">원하는 분위기를 만드는 4요소 스타일 설계</h2>
+    <p class="week-desc">장르·악기·템포·보컬 톤 네 가지를 버튼으로 고르면, 수노 스타일 칸에 넣을 영어 의뢰서가 화면 아래에 바로 완성돼요.</p>
+  </div>
+
+  <div class="note ok">
+    <strong>노래 분위기를 정하는 4요소</strong>
+    <ul><li><b>장르</b> 트로트, 발라드처럼 노래의 큰 틀</li><li><b>악기</b> 어떤 소리가 들릴지 (피아노, 통기타…)</li><li><b>템포</b> 느리게, 보통, 빠르게</li><li><b>보컬 톤</b> 누가 어떤 목소리로 부를지</li></ul>
+  </div>
+
+  <div class="card stage open" data-stage="0">
+    <h3>장르 고르기</h3>
+    <p class="studio-q">어떤 노래인가요? <small>1개 선택</small></p>
+    <div class="opt-grid" data-group="genre">
+        <button type="button" class="opt" aria-pressed="false" data-en="K-trot, Korean trot"><span class="emo">🎤</span>트로트</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="K-ballad, emotional ballad"><span class="emo">🌙</span>발라드</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="Korean rock band, band sound"><span class="emo">🎸</span>록·밴드</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="smooth jazz"><span class="emo">🎷</span>재즈</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="children's song, cheerful birthday song"><span class="emo">🎂</span>동요·축하곡</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="healing acoustic pop"><span class="emo">🌿</span>힐링·어쿠스틱</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="live concert performance, crowd ambience"><span class="emo">🎪</span>라이브·공연</button>
+      </div>
+  </div>
+
+  <div class="card stage" data-stage="1">
+    <h3>분위기 고르기</h3>
+    <p class="studio-q">어떤 느낌의 노래인가요? <small>2개까지</small></p>
+    <div class="opt-grid small" data-group="mood">
+        <button type="button" class="opt" aria-pressed="false" data-en="bright"><span class="emo">☀️</span>밝은</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="warm"><span class="emo">💗</span>따뜻한</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="bittersweet"><span class="emo">🥹</span>애틋한</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="melancholic"><span class="emo">🌧️</span>쓸쓸한</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="calm"><span class="emo">☕</span>잔잔한</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="hopeful"><span class="emo">🌈</span>희망찬</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="energetic"><span class="emo">🔥</span>신나는</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="epic"><span class="emo">🌌</span>웅장한</button>
+      </div>
+    <button type="button" class="next-btn" data-next="2">이 단계 건너뛰기 · 다음으로 →</button>
+  </div>
+
+  <div class="card stage" data-stage="2">
+    <h3>악기 고르기</h3>
+    <p class="studio-q">어떤 악기 소리가 들리면 좋을까요? <small>3개까지</small></p>
+    <div class="opt-grid small" data-group="inst">
+        <button type="button" class="opt" aria-pressed="false" data-en="piano"><span class="emo">🎹</span>피아노</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="acoustic guitar"><span class="emo">🪕</span>통기타</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="electric guitar"><span class="emo">⚡</span>일렉기타</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="strings"><span class="emo">🎻</span>현악기</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="saxophone"><span class="emo">🎷</span>색소폰</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="accordion"><span class="emo">🪗</span>아코디언</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="brass section"><span class="emo">🎺</span>브라스</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="drums"><span class="emo">🥁</span>드럼</button>
+      </div>
+    <button type="button" class="next-btn" data-next="3">이 단계 건너뛰기 · 다음으로 →</button>
+  </div>
+
+  <div class="card stage" data-stage="3">
+    <h3>보컬 고르기</h3>
+    <p class="studio-q">누가 부르면 좋을까요? <small>1개 선택</small></p>
+    <div class="opt-grid small" data-group="vocal">
+        <button type="button" class="opt" aria-pressed="false" data-en="male vocal"><span class="emo">👨</span>남성</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="female vocal"><span class="emo">👩</span>여성</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="male and female duet"><span class="emo">👫</span>남녀 듀엣</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="children's choir"><span class="emo">🧒</span>어린이 합창</button>
+      </div>
+    <button type="button" class="next-btn" data-next="4">이 단계 건너뛰기 · 다음으로 →</button>
+  </div>
+
+  <div class="card stage" data-stage="4">
+    <h3>보컬 톤 고르기</h3>
+    <p class="studio-q">어떤 목소리면 좋을까요? <small>1개 선택</small></p>
+    <div class="opt-grid small" data-group="tone">
+        <button type="button" class="opt" aria-pressed="false" data-en="soft tone"><span class="emo">🌸</span>부드러운</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="husky tone"><span class="emo">🎙️</span>허스키한</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="clear tone"><span class="emo">💎</span>맑은</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="powerful tone"><span class="emo">💪</span>파워풀한</button>
+      </div>
+    <button type="button" class="next-btn" data-next="5">이 단계 건너뛰기 · 다음으로 →</button>
+  </div>
+
+  <div class="card stage" data-stage="5">
+    <h3>템포(빠르기) 고르기</h3>
+    <p class="studio-q">노래 빠르기는 어느 정도일까요? <small>1개 선택</small></p>
+    <div class="opt-grid three small" data-group="speed">
+        <button type="button" class="opt" aria-pressed="false" data-en="slow tempo, 70 BPM"><span class="emo">🐢</span>느리게</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="mid tempo, 95 BPM"><span class="emo">🚶</span>보통</button>
+        <button type="button" class="opt" aria-pressed="false" data-en="upbeat, 125 BPM"><span class="emo">🏃</span>빠르게</button>
+      </div>
+    <p class="done-msg" id="studio-done">다 골랐어요! 아래 [의뢰서 복사하기]를 누르세요 ↓</p>
+  </div>
+
+  <div class="note">
+    <strong>수노에 넣는 곳</strong>
+    Custom(사용자 지정) 모드에서 가사는 Lyrics(가사) 칸에, 복사한 의뢰서는 Style(스타일) 칸에 붙여넣으세요.
+  </div>
+
+  <div class="studio-bar" id="studio-bar">
+    <p class="bar-label">완성된 작곡 의뢰서 <span id="studio-ko"></span></p>
+    <div class="studio-out empty" id="studio-out">장르부터 골라 보세요</div>
+    <div class="bar-btns">
+      <button class="copy-btn" id="studio-copy">의뢰서 복사하기</button>
+      <button class="reset-btn" id="studio-reset">초기화</button>
+      <a class="link-btn" href="https://suno.com" target="_blank" rel="noopener">Suno ↗</a>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 7회차 ============ -->
+<section class="week" id="s-7" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">2개월 · 7회차</span>
+    <h2 class="week-title">장르별 편곡 실습: 신나는 리듬과 감성 보컬</h2>
+    <p class="week-desc">같은 가사를 트로트·팝과 발라드·어쿠스틱으로 만들어 비교해 봐요.</p>
+  </div>
+
+  <div class="card">
+    <h3>비교에 쓸 연습 가사</h3>
+    <p>트로트 '인생아' 가사예요. 수노 가사(Lyrics) 칸에 붙여넣으세요.</p>
+    <pre class="prompt" id="s7-song">[Verse 1]
+새벽마다 신발을 신고
+해 질 녘에 돌아왔지
+내 몫의 꿈은 미뤄 두고
+남의 걱정 먼저 했지
+
+달력 장을 넘길 때마다
+올해는 꼭 쉬자 했지
+좋은 날만 기다리다가
+좋은 시절 다 보냈지
+
+[Chorus]
+인생아 쉬었다 가자
+바쁘게도 달려왔구나
+인생아 웃으며 가자
+오늘만은 내 세상이야
+
+굽은 길도 길이더라
+돌아가도 닿더라
+늦게 핀 꽃도 꽃이더라
+내 차례도 오더라
+
+[Interlude]
+
+[Verse 2]
+시장 어귀 국숫집에서
+옛 친구를 마주쳤지
+주름 늘어 서로 웃다가
+옛날 얘길 꺼내 놓지
+
+먼 데까지 갈 것 있나
+이 골목도 정겨운데
+내일 할 일 접어 두고
+오늘 한 곡 불러 보세
+
+[Final Chorus]
+인생아 쉬었다 가자
+바쁘게도 달려왔구나
+인생아 웃으며 가자
+오늘만은 내 세상이야
+
+굽은 길도 길이더라
+돌아가도 닿더라
+늦게 핀 꽃도 꽃이더라
+지금부터 내 꽃철이다
+
+[Outro]
+인생아, 잘 살아 보자!</pre>
+    <button class="copy-btn" data-target="s7-song">연습 가사 복사</button>
+  </div>
+
+  <div class="card">
+    <h3>신나는 리듬 두 가지</h3>
+    <div class="seg three" role="tablist" data-seg="s7a">
+      <button type="button" class="seg-btn" data-show="s7a-trot" aria-selected="true">트로트</button>
+      <button type="button" class="seg-btn" data-show="s7a-pop" aria-selected="false">팝·댄스</button>
+    </div>
+    <div class="seg-panel" id="s7a-trot">
+      <p class="seg-desc">브라스·색소폰이 들어간 흥겨운 트로트예요.</p>
+    <pre class="prompt" id="s7a-trot-text">upbeat K-trot, bouncy rhythm, brass section, saxophone, accordion, energetic korean male vocal, 125 bpm</pre>
+    <button class="copy-btn" data-target="s7a-trot-text">스타일 복사</button>
+    </div>
+    <div class="seg-panel" id="s7a-pop" hidden>
+      <p class="seg-desc">쿵쿵 뛰는 비트의 신나는 댄스 팝이에요.</p>
+    <pre class="prompt" id="s7a-pop-text">upbeat K-pop dance, four-on-the-floor beat, funky bass, bright synth, energetic korean female vocal, 124 bpm</pre>
+    <button class="copy-btn" data-target="s7a-pop-text">스타일 복사</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>감성 보컬 두 가지</h3>
+    <div class="seg three" role="tablist" data-seg="s7b">
+      <button type="button" class="seg-btn" data-show="s7b-ballad" aria-selected="true">발라드</button>
+      <button type="button" class="seg-btn" data-show="s7b-acoustic" aria-selected="false">어쿠스틱</button>
+    </div>
+    <div class="seg-panel" id="s7b-ballad">
+      <p class="seg-desc">피아노와 현악기가 어우러진 감성 발라드예요.</p>
+    <pre class="prompt" id="s7b-ballad-text">warm acoustic ballad, soft piano, strings, emotional korean male vocal, 75 bpm</pre>
+    <button class="copy-btn" data-target="s7b-ballad-text">스타일 복사</button>
+    </div>
+    <div class="seg-panel" id="s7b-acoustic" hidden>
+      <p class="seg-desc">통기타 소리가 따뜻한 포크 노래예요.</p>
+    <pre class="prompt" id="s7b-acoustic-text">acoustic folk, warm, acoustic guitar, gentle korean female vocal, calm, 95 bpm</pre>
+    <button class="copy-btn" data-target="s7b-acoustic-text">스타일 복사</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>비교해 보기</h3>
+    <ul class="check" data-list="s7-cmp">
+      <li><label><input type="checkbox"><span>트로트·팝으로 각각 1곡씩 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>발라드·어쿠스틱으로 각각 1곡씩 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>네 곡을 이어폰으로 비교해 듣기</span></label></li>
+      <li><label><input type="checkbox"><span>내 가사에 가장 잘 어울리는 장르 고르기</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 8회차 ============ -->
+<section class="week" id="s-8" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">2개월 · 8회차</span>
+    <h2 class="week-title">중간 점검: 가사·발음 교정과 구간 수정</h2>
+    <p class="week-desc">아쉬운 발음과 구간을 다듬어 1차 대표곡을 완성해요.</p>
+  </div>
+
+  <div class="note ok">
+    <strong>AI가 자주 틀리는 발음, 이렇게 고쳐요</strong>
+    <ul><li><b>숫자·영어는 한글로</b> 2026년 → 이천이십육 년, love → 러브</li><li><b>어려운 단어는 쉬운 말로</b> 받침이 많은 단어는 뜻이 같은 쉬운 말로 바꿔요.</li><li><b>소리 나는 대로 쓰기</b> 계속 틀리게 부르면 소리 나는 대로 적어 봐요. (예: 같이 → 가치)</li><li><b>숨 쉴 곳 만들기</b> 한 줄이 너무 길면 두 줄로 나눠요.</li></ul>
+  </div>
+
+  <div class="card">
+    <h3>발음 교정 도우미</h3>
+    <div class="field">
+      <label for="f-fix-issue">① 어색하게 들린 부분 <span class="hint">들으면서 적어 두세요</span></label>
+      <input id="f-fix-issue" data-bf="fix.issue" placeholder="예: 후렴 둘째 줄 "달려왔구나"가 뭉개져요">
+    </div>
+    <div class="field col">
+      <label for="f-fix-lyrics">② 내 가사 붙여넣기</label>
+      <div class="field-row"><textarea id="f-fix-lyrics" data-bf="fix.lyrics" placeholder="여기를 길게 눌러 붙여넣기"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>교정 프롬프트</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에 적은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" data-bout="fix"></pre>
+    <button class="copy-btn" data-bcopy="fix">완성된 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>아쉬운 구간만 다시 만들기</h3>
+    <ol class="steps">
+      <li><b>곡 메뉴 열기</b><br>곡 옆 [⋯] → 편집(Edit)을 눌러요.</li>
+      <li><b>구간 고르기</b><br>아쉬운 구간만 골라 가사를 고쳐요.</li>
+      <li><b>다시 만들기</b><br>나머지는 그대로 두고 그 부분만 새로 만들어요.</li>
+    </ol>
+    <p class="seg-desc" style="margin:12px 0 0">메뉴 이름과 위치는 앱 업데이트에 따라 조금 다를 수 있어요. 헷갈리면 손을 들어 강사에게 물어보세요.</p>
+  </div>
+
+  <div class="card">
+    <h3>1차 대표곡 완성 체크</h3>
+    <ul class="check" data-list="s8-done">
+      <li><label><input type="checkbox"><span>가사에 오타가 없어요</span></label></li>
+      <li><label><input type="checkbox"><span>발음이 이상한 곳을 고쳤어요</span></label></li>
+      <li><label><input type="checkbox"><span>후렴이 빠짐없이 반복돼요</span></label></li>
+      <li><label><input type="checkbox"><span>가장 마음에 드는 버전 1곡을 골랐어요</span></label></li>
+      <li><label><input type="checkbox"><span>곡 제목을 정했어요</span></label></li>
+      <li><label><input type="checkbox"><span>휴대폰에 저장했어요</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 9회차 ============ -->
+<section class="week" id="s-9" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">3개월 · 9회차</span>
+    <h2 class="week-title">테마 싱글 기획: 나만의 주제와 메시지 정하기</h2>
+    <p class="week-desc">선물곡·추억곡·응원곡처럼 주제를 정하고, 누구에게 무슨 말을 할지 기획해요.</p>
+  </div>
+
+  <div class="note ok">
+    <strong>주제 고르기 예시</strong>
+    <ul><li><b>선물곡</b> 생일·결혼기념일에 가족에게</li><li><b>추억곡</b> 어린 시절 고향, 첫 직장의 기억</li><li><b>응원곡</b> 시험 보는 손주, 새 출발 하는 자녀에게</li><li><b>감사곡</b> 고마운 친구, 은사님께</li></ul>
+  </div>
+
+  <div class="card">
+    <h3>테마 싱글 기획서</h3>
+    <div class="field">
+      <label for="f-theme-theme">1. 노래 주제</label>
+      <div class="chips" data-chipfor="theme.theme" data-single="1">
+        <button type="button" class="chip" aria-pressed="false">선물곡</button>
+        <button type="button" class="chip" aria-pressed="false">추억곡</button>
+        <button type="button" class="chip" aria-pressed="false">응원곡</button>
+        <button type="button" class="chip" aria-pressed="false">감사곡</button>
+        <button type="button" class="chip" aria-pressed="false">고향 노래</button>
+      </div>
+      <input id="f-theme-theme" data-bf="theme.theme" placeholder="예: 선물곡">
+    </div>
+    <div class="field">
+      <label for="f-theme-to">2. 들려줄 사람</label>
+      <input id="f-theme-to" data-bf="theme.to" placeholder="예: 결혼 40주년을 맞은 아내">
+    </div>
+    <div class="field">
+      <label for="f-theme-msg">3. 꼭 하고 싶은 말</label>
+      <input id="f-theme-msg" data-bf="theme.msg" placeholder="예: 고생 많았어, 앞으로도 같이 걷자">
+    </div>
+    <div class="field">
+      <label for="f-theme-scene">4. 함께한 장면·추억</label>
+      <input id="f-theme-scene" data-bf="theme.scene" placeholder="예: 신혼 때 단칸방에서 라면 끓여 먹던 밤">
+    </div>
+    <div class="field">
+      <label for="f-theme-genre">5. 장르</label>
+      <div class="chips" data-chipfor="theme.genre" data-single="1">
+        <button type="button" class="chip" aria-pressed="false">발라드</button>
+        <button type="button" class="chip" aria-pressed="false">트로트</button>
+        <button type="button" class="chip" aria-pressed="false">포크</button>
+        <button type="button" class="chip" aria-pressed="false">팝</button>
+        <button type="button" class="chip" aria-pressed="false">재즈</button>
+      </div>
+      <input id="f-theme-genre" data-bf="theme.genre" placeholder="예: 발라드">
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>테마 싱글 가사 프롬프트</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에 적은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" data-bout="theme"></pre>
+    <button class="copy-btn" data-bcopy="theme">완성된 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>오늘의 목표</h3>
+    <ul class="check" data-list="s9-goal">
+      <li><label><input type="checkbox"><span>주제와 들려줄 사람 정하기</span></label></li>
+      <li><label><input type="checkbox"><span>꼭 하고 싶은 말 한 줄 쓰기</span></label></li>
+      <li><label><input type="checkbox"><span>챗GPT로 가사 받기</span></label></li>
+      <li><label><input type="checkbox"><span>가사를 소리 내어 읽고 어색한 줄 고치기</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 10회차 ============ -->
+<section class="week" id="s-10" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">3개월 · 10회차</span>
+    <h2 class="week-title">주제에 맞는 사운드 찾기와 1:1 다듬기</h2>
+    <p class="week-desc">9회차 가사에 어울리는 악기와 리듬을 AI에게 추천받고, 강사와 함께 다듬어요.</p>
+  </div>
+
+  <div class="card">
+    <h3>사운드 추천 받기</h3>
+    <div class="field">
+      <label for="f-snd-feel">① 원하는 느낌 <span class="hint">여러 개 골라도 돼요</span></label>
+      <div class="chips" data-chipfor="snd.feel">
+        <button type="button" class="chip" aria-pressed="false">따뜻한</button>
+        <button type="button" class="chip" aria-pressed="false">신나는</button>
+        <button type="button" class="chip" aria-pressed="false">그리운</button>
+        <button type="button" class="chip" aria-pressed="false">웅장한</button>
+        <button type="button" class="chip" aria-pressed="false">잔잔한</button>
+        <button type="button" class="chip" aria-pressed="false">희망찬</button>
+      </div>
+      <input id="f-snd-feel" data-bf="snd.feel" placeholder="예: 따뜻한, 그리운">
+    </div>
+    <div class="field col">
+      <label for="f-snd-lyrics">② 9회차 가사 붙여넣기</label>
+      <div class="field-row"><textarea id="f-snd-lyrics" data-bf="snd.lyrics" placeholder="여기를 길게 눌러 붙여넣기"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>사운드 추천 프롬프트</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에 적은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" data-bout="snd"></pre>
+    <button class="copy-btn" data-bcopy="snd">완성된 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+    <a class="link-btn" href="https://suno.com" target="_blank" rel="noopener">Suno 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>1:1 다듬기 순서</h3>
+    <ul class="check" data-list="s10-1on1">
+      <li><label><input type="checkbox"><span>추천받은 3가지 중 2가지로 노래 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>강사와 함께 들어 보고 하나 고르기</span></label></li>
+      <li><label><input type="checkbox"><span>악기 하나만 바꿔서 다시 만들어 보기</span></label></li>
+      <li><label><input type="checkbox"><span>빠르기(BPM)만 바꿔서 다시 만들어 보기</span></label></li>
+      <li><label><input type="checkbox"><span>가장 좋은 버전 저장하기</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 11회차 ============ -->
+<section class="week" id="s-11" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">3개월 · 11회차</span>
+    <h2 class="week-title">보컬과 곡 전개 변형하기</h2>
+    <p class="week-desc">합창·이중창처럼 부르는 사람을 바꾸고, 노래 흐름에 변화를 줘요.</p>
+  </div>
+
+  <div class="card">
+    <h3>누가 부를지 정하는 태그</h3>
+    <p>가사 칸에서 구간 이름 바로 아래 줄에 넣어요. 눌러서 복사하세요.</p>
+    <div class="tag-grid" style="grid-template-columns:repeat(3,1fr)">
+      <button class="tag-btn" data-copy="[Male Vocal]">[Male Vocal]<span>남자 목소리</span></button>
+      <button class="tag-btn" data-copy="[Female Vocal]">[Female Vocal]<span>여자 목소리</span></button>
+      <button class="tag-btn" data-copy="[Duet]">[Duet]<span>이중창</span></button>
+      <button class="tag-btn" data-copy="[Choir]">[Choir]<span>합창</span></button>
+      <button class="tag-btn" data-copy="[Harmony]">[Harmony]<span>화음</span></button>
+      <button class="tag-btn" data-copy="[Whisper]">[Whisper]<span>속삭이듯</span></button>
+    </div>
+    <p class="seg-desc" style="margin:12px 0 0">AI가 태그를 늘 정확히 따르지는 않아요. 2~3번 만들어 보고 가장 잘 된 곡을 고르세요.</p>
+  </div>
+
+  <div class="card">
+    <h3>이중창·합창 예시 가사</h3>
+    <p>'인생아' 가사에 1절은 남녀가 나눠 부르고, 마지막 후렴은 합창으로 바꿨어요.</p>
+    <pre class="prompt" id="s11-duet">[Verse 1]
+[Male Vocal]
+새벽마다 신발을 신고
+해 질 녘에 돌아왔지
+내 몫의 꿈은 미뤄 두고
+남의 걱정 먼저 했지
+
+[Female Vocal]
+달력 장을 넘길 때마다
+올해는 꼭 쉬자 했지
+좋은 날만 기다리다가
+좋은 시절 다 보냈지
+
+[Chorus]
+[Duet]
+인생아 쉬었다 가자
+바쁘게도 달려왔구나
+인생아 웃으며 가자
+오늘만은 내 세상이야
+
+굽은 길도 길이더라
+돌아가도 닿더라
+늦게 핀 꽃도 꽃이더라
+내 차례도 오더라
+
+[Verse 2]
+[Female Vocal]
+시장 어귀 국숫집에서
+옛 친구를 마주쳤지
+주름 늘어 서로 웃다가
+옛날 얘길 꺼내 놓지
+
+[Male Vocal]
+먼 데까지 갈 것 있나
+이 골목도 정겨운데
+내일 할 일 접어 두고
+오늘 한 곡 불러 보세
+
+[Final Chorus]
+[Choir]
+인생아 쉬었다 가자
+바쁘게도 달려왔구나
+인생아 웃으며 가자
+오늘만은 내 세상이야
+
+굽은 길도 길이더라
+돌아가도 닿더라
+늦게 핀 꽃도 꽃이더라
+지금부터 내 꽃철이다
+
+[Outro]
+인생아, 잘 살아 보자!</pre>
+    <button class="copy-btn" data-target="s11-duet">예시 가사 복사</button>
+    <p class="mini-label" style="margin-top:14px">스타일 칸에 함께 넣으면 좋아요 <small>눌러서 복사</small></p>
+    <div class="tag-grid" style="grid-template-columns:repeat(1,1fr)">
+      <button class="tag-btn" data-copy="male and female duet">male and female duet<span>남녀 이중창</span></button>
+      <button class="tag-btn" data-copy="choir backing vocals">choir backing vocals<span>합창 배경</span></button>
+      <button class="tag-btn" data-copy="call and response">call and response<span>주고받기</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>노래 흐름 바꾸기</h3>
+    <div class="seg three" role="tablist" data-seg="s11-flow">
+      <button type="button" class="seg-btn" data-show="s11-f1" aria-selected="true">후렴 먼저</button>
+      <button type="button" class="seg-btn" data-show="s11-f2" aria-selected="false">간주 넣기</button>
+      <button type="button" class="seg-btn" data-show="s11-f3" aria-selected="false">마지막 크게</button>
+    </div>
+    <div class="seg-panel" id="s11-f1">
+      <p class="seg-desc">첫 줄부터 후렴으로 시작해 귀에 확 들어와요.</p>
+    <pre class="prompt" id="s11-f1-text">[Opening Chorus]
+
+[Verse 1]
+
+[Chorus]
+
+[Verse 2]
+
+[Final Chorus]
+
+[Outro]</pre>
+    <button class="copy-btn" data-target="s11-f1-text">흐름 복사</button>
+    </div>
+    <div class="seg-panel" id="s11-f2" hidden>
+      <p class="seg-desc">1절 후렴 뒤에 쉬어 가는 연주를 넣어요.</p>
+    <pre class="prompt" id="s11-f2-text">[Verse 1]
+
+[Chorus]
+
+[Instrumental]
+
+[Verse 2]
+
+[Chorus]
+
+[Outro]</pre>
+    <button class="copy-btn" data-target="s11-f2-text">흐름 복사</button>
+    </div>
+    <div class="seg-panel" id="s11-f3" hidden>
+      <p class="seg-desc">마지막 후렴을 합창으로 크게 마무리해요.</p>
+    <pre class="prompt" id="s11-f3-text">[Verse 1]
+
+[Chorus]
+
+[Verse 2]
+
+[Bridge]
+
+[Final Chorus]
+[Choir]
+
+[Outro]</pre>
+    <button class="copy-btn" data-target="s11-f3-text">흐름 복사</button>
+    </div>
+    <p class="seg-desc" style="margin:12px 0 0">복사한 흐름의 태그 아래 빈 줄에 내 가사를 채워 넣으세요.</p>
+  </div>
+
+</section>
+
+<!-- ============ 12회차 ============ -->
+<section class="week" id="s-12" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">3개월 · 12회차</span>
+    <h2 class="week-title">같은 가사로 다른 장르 노래 만들기</h2>
+    <p class="week-desc">내 곡을 발라드에서 트로트·팝 등으로 재해석해 봐요.</p>
+  </div>
+
+  <div class="card">
+    <h3>두 가지 방법</h3>
+    <div class="seg big" role="tablist" data-seg="s12-m">
+      <button type="button" class="seg-btn" data-show="s12-a" aria-selected="true">스타일만 바꾸기</button>
+      <button type="button" class="seg-btn" data-show="s12-b" aria-selected="false">커버 기능 쓰기</button>
+    </div>
+    <div class="seg-panel" id="s12-a">
+    <ol class="steps">
+      <li><b>가사 그대로</b><br>Custom 모드 가사 칸에 내 가사를 그대로 붙여넣어요.</li>
+      <li><b>스타일만 바꾸기</b><br>아래에서 새 장르 스타일을 복사해 스타일 칸에 넣어요.</li>
+      <li><b>만들기</b><br>같은 가사, 다른 느낌의 노래가 나와요.</li>
+    </ol>
+    </div>
+    <div class="seg-panel" id="s12-b" hidden>
+    <ol class="steps">
+      <li><b>곡 메뉴 열기</b><br>원곡 옆 [⋯]을 눌러요.</li>
+      <li><b>커버(Cover) 고르기</b><br>커버 또는 리믹스 메뉴를 골라요.</li>
+      <li><b>새 스타일 넣기</b><br>아래 스타일을 붙여넣고 만들면 원곡 느낌을 살린 새 버전이 나와요.</li>
+    </ol>
+    <p class="seg-desc" style="margin:12px 0 0">커버 기능은 앱 버전이나 요금제에 따라 없을 수도 있어요. 그럴 땐 왼쪽 방법을 쓰세요.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>새 장르 스타일 고르기</h3>
+    <div class="seg four" role="tablist" data-seg="s12s">
+      <button type="button" class="seg-btn" data-show="s12s-trot" aria-selected="true">트로트</button>
+      <button type="button" class="seg-btn" data-show="s12s-citypop" aria-selected="false">시티팝</button>
+      <button type="button" class="seg-btn" data-show="s12s-rock" aria-selected="false">록 밴드</button>
+      <button type="button" class="seg-btn" data-show="s12s-jazz" aria-selected="false">재즈</button>
+    </div>
+    <div class="seg-panel" id="s12s-trot">
+      <p class="seg-desc">흥겨운 트로트로 바꿔요.</p>
+    <pre class="prompt" id="s12s-trot-text">upbeat K-trot, bouncy rhythm, brass section, saxophone, accordion, energetic korean male vocal, 125 bpm</pre>
+    <button class="copy-btn" data-target="s12s-trot-text">스타일 복사</button>
+    </div>
+    <div class="seg-panel" id="s12s-citypop" hidden>
+      <p class="seg-desc">세련된 복고풍 시티팝이에요.</p>
+    <pre class="prompt" id="s12s-citypop-text">retro city pop, groovy bass, electric piano, light synth, smooth korean female vocal, 105 bpm</pre>
+    <button class="copy-btn" data-target="s12s-citypop-text">스타일 복사</button>
+    </div>
+    <div class="seg-panel" id="s12s-rock" hidden>
+      <p class="seg-desc">힘찬 록 밴드 사운드예요.</p>
+    <pre class="prompt" id="s12s-rock-text">Korean rock band, energetic, electric guitar, drums, bass, powerful korean male vocal, 140 bpm</pre>
+    <button class="copy-btn" data-target="s12s-rock-text">스타일 복사</button>
+    </div>
+    <div class="seg-panel" id="s12s-jazz" hidden>
+      <p class="seg-desc">부드러운 재즈 카페 느낌이에요.</p>
+    <pre class="prompt" id="s12s-jazz-text">smooth jazz, piano trio, soft saxophone, warm korean male vocal, 85 bpm</pre>
+    <button class="copy-btn" data-target="s12s-jazz-text">스타일 복사</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>비교해 보기</h3>
+    <ul class="check" data-list="s12-cmp">
+      <li><label><input type="checkbox"><span>원곡을 한 번 더 듣기</span></label></li>
+      <li><label><input type="checkbox"><span>새 장르로 2곡 이상 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>원곡과 번갈아 들어 보기</span></label></li>
+      <li><label><input type="checkbox"><span>가족에게 들려줄 버전 고르기</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 13회차 ============ -->
+<section class="week" id="s-13" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">4개월 · 13회차</span>
+    <h2 class="week-title">AI 음원의 저작권과 안전한 활용법</h2>
+    <p class="week-desc">내 AI 노래를 어디까지 쓸 수 있는지, 저작권 등록에서 무엇을 조심해야 하는지 알아봐요.</p>
+  </div>
+
+  <div class="card">
+    <h3>무료와 유료, 무엇이 다를까요?</h3><ul class="plain-ul"><li><b>무료 플랜</b> 개인 감상·연습용이에요. 판매하거나 음원으로 발매할 수 없어요.</li><li><b>유료 플랜</b> 판매와 음원 발매 같은 상업적 이용이 가능해요. 단, <b>유료 기간에 만든 곡</b>만 해당돼요.</li><li>약관은 바뀔 수 있어요. 발매 전에는 수노 공식 안내를 한 번 더 확인해요.</li></ul>
+  </div>
+
+  <div class="card">
+    <h3>저작권 등록, 이것만 알아두세요</h3><ul class="plain-ul"><li>저작권 등록은 <b>사람이 직접 창작한 부분</b>이 기준이에요.</li><li>AI가 만든 멜로디·반주·AI 목소리는 등록이 어려워요.</li><li>내가 직접 쓴 가사는 사람의 창작으로 볼 수 있어요. 챗GPT가 쓴 가사를 그대로 쓰면 해당되지 않아요.</li><li>"AI 노래도 저작권 등록된다"고 약속하는 광고는 조심하세요.</li></ul>
+    <a class="link-btn" href="https://www.copyright.or.kr" target="_blank" rel="noopener">한국저작권위원회 안내 보기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>OX 퀴즈로 확인하기</h3>
+    <p>O 또는 X를 눌러 보세요. 바로 정답이 나와요.</p>
+    <div class="quiz" data-ans="X">
+      <p class="quiz-q"><b>Q1.</b> 수노 무료 플랜으로 만든 곡을 음원 사이트에 판매해도 된다.</p>
+      <div class="quiz-btns"><button type="button" class="quiz-btn" data-pick="O">O</button><button type="button" class="quiz-btn" data-pick="X">X</button></div>
+      <p class="quiz-why" hidden>무료 플랜 곡은 개인 감상용이에요. 판매·발매는 유료 플랜 기간에 만든 곡만 할 수 있어요.</p>
+    </div>
+    <div class="quiz" data-ans="X">
+      <p class="quiz-q"><b>Q2.</b> 무료 때 만든 곡은 나중에 유료로 바꾸면 판매할 수 있다.</p>
+      <div class="quiz-btns"><button type="button" class="quiz-btn" data-pick="O">O</button><button type="button" class="quiz-btn" data-pick="X">X</button></div>
+      <p class="quiz-why" hidden>유료로 바꿔도 무료 기간에 만든 곡의 조건은 그대로예요. 발매할 곡은 유료 기간에 새로 만들어요.</p>
+    </div>
+    <div class="quiz" data-ans="O">
+      <p class="quiz-q"><b>Q3.</b> AI가 만든 멜로디와 반주는 저작권 등록이 어렵다.</p>
+      <div class="quiz-btns"><button type="button" class="quiz-btn" data-pick="O">O</button><button type="button" class="quiz-btn" data-pick="X">X</button></div>
+      <p class="quiz-why" hidden>한국저작권위원회 안내에 따르면 저작권 등록은 사람이 창작한 부분이 기준이에요.</p>
+    </div>
+    <div class="quiz" data-ans="X">
+      <p class="quiz-q"><b>Q4.</b> 유명 가수 이름을 스타일 칸에 넣어 그 가수처럼 만들어도 된다.</p>
+      <div class="quiz-btns"><button type="button" class="quiz-btn" data-pick="O">O</button><button type="button" class="quiz-btn" data-pick="X">X</button></div>
+      <p class="quiz-why" hidden>실제 가수 이름이나 목소리를 흉내 내는 건 피해요. 장르·악기·분위기로 설명해요.</p>
+    </div>
+    <div class="quiz" data-ans="O">
+      <p class="quiz-q"><b>Q5.</b> 녹음 기능에는 내 목소리만 쓴다.</p>
+      <div class="quiz-btns"><button type="button" class="quiz-btn" data-pick="O">O</button><button type="button" class="quiz-btn" data-pick="X">X</button></div>
+      <p class="quiz-why" hidden>다른 사람 목소리는 허락 없이 녹음해 쓰지 않아요.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>내 곡 안전 점검</h3>
+    <ul class="check" data-list="s13-safe">
+      <li><label><input type="checkbox"><span>발매할 곡은 유료 기간에 만들었어요</span></label></li>
+      <li><label><input type="checkbox"><span>다른 가수 이름·노래 가사를 넣지 않았어요</span></label></li>
+      <li><label><input type="checkbox"><span>녹음에는 내 목소리만 썼어요</span></label></li>
+      <li><label><input type="checkbox"><span>가사에 개인정보가 없어요</span></label></li>
+      <li><label><input type="checkbox"><span>저작권 등록을 약속하는 광고에 속지 않아요</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 14회차 ============ -->
+<section class="week" id="s-14" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">4개월 · 14회차</span>
+    <h2 class="week-title">스마트폰으로 만드는 내 노래 앨범 표지</h2>
+    <p class="week-desc">챗GPT로 그림을 만들고, 미리캔버스 앱에서 제목을 넣어 앨범 표지를 완성해요.</p>
+  </div>
+
+  <div class="card">
+    <h3>미리캔버스 앱 설치 및 가입하기</h3>
+    <p>내 폰에 맞는 버튼을 눌러 설치하고 구글 아이디로 가입해 두세요.</p>
+    <a class="link-btn app" href="https://play.google.com/store/apps/details?id=com.miridih.miricanvas" target="_blank" rel="noopener">미리캔버스 갤럭시(안드로이드) <span class="arrow">↗</span></a>
+    <a class="link-btn app" href="https://apps.apple.com/kr/app/id6474231719" target="_blank" rel="noopener">미리캔버스 아이폰 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="note warn">
+    <strong>중요 안내</strong>
+    챗GPT는 3000×3000px 크기로 바로 못 만들어 줘요. 챗GPT에서는 '1:1 정사각형 그림'만 뽑고, 미리캔버스에서 3000×3000px 크기에 맞춰 제목과 이름을 넣으세요.
+  </div>
+
+  <div class="card">
+    <h3>내 노래 정보 넣기</h3>
+    <div class="field">
+      <label for="c-title">① 곡 제목 <span class="hint">그림 분위기 참고용이에요 (④에서 글자로 넣을 수도 있어요)</span></label>
+      <input id="c-title" data-cov="title" placeholder="예: 인생아">
+    </div>
+    <div class="field col">
+      <label for="c-lyrics">② 내 가사 붙여넣기 <span class="hint">가사 전체 또는 노래 내용 한 줄도 괜찮아요</span></label>
+      <div class="field-row"><textarea id="c-lyrics" data-cov="lyrics" style="min-height:150px" placeholder="예: 바쁘게 달려온 인생, 오늘만은 쉬어 가자는 노래"></textarea></div>
+    </div>
+    <p class="studio-q" style="font-weight:800;margin:4px 0 8px">③ 그림 느낌 고르기 <small style="font-size:14px;font-weight:600;color:var(--sub)">1개 선택</small></p>
+    <div class="thumb-grid" id="cov-style">
+      <button type="button" class="thumb-opt" aria-pressed="false" data-style="따뜻한 수채화">
+        <span class="thumb noimg"><span class="thumb-emo">🎨</span></span>
+        <span class="thumb-name">따뜻한 수채화</span>
+      </button>
+      <button type="button" class="thumb-opt" aria-pressed="false" data-style="감성 일러스트">
+        <span class="thumb noimg"><span class="thumb-emo">✨</span></span>
+        <span class="thumb-name">감성 일러스트</span>
+      </button>
+      <button type="button" class="thumb-opt" aria-pressed="false" data-style="아날로그 사진">
+        <span class="thumb noimg"><span class="thumb-emo">📷</span></span>
+        <span class="thumb-name">아날로그 사진</span>
+      </button>
+      <button type="button" class="thumb-opt" aria-pressed="false" data-style="포근한 유화">
+        <span class="thumb noimg"><span class="thumb-emo">🖌️</span></span>
+        <span class="thumb-name">포근한 유화</span>
+      </button>
+    </div>
+    <p class="studio-q" style="font-weight:800;margin:18px 0 8px">④ 제목 글자 넣기 <small style="font-size:14px;font-weight:600;color:var(--sub)">1개 선택</small></p>
+    <div class="text-opts" id="cov-text">
+      <button type="button" class="text-opt" data-text="none" aria-pressed="true"><b>글자 없이 그림만</b><span>추천 · 제목은 미리캔버스에서 넣어요</span></button>
+      <button type="button" class="text-opt" data-text="title" aria-pressed="false"><b>그림 위에 제목 글자도 넣기</b><span>챗GPT가 제목을 그림에 함께 그려요</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>앨범 표지 그림 프롬프트</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">위에서 넣은 내용이 아래에 바로 들어갑니다.</p>
+    <pre class="prompt" id="p-cover"></pre>
+    <button class="copy-btn" id="cover-copy">완성된 프롬프트 복사하기</button>
+    <a class="link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT 바로 열기 <span class="arrow">↗</span></a>
+  </div>
+
+  <div class="card">
+    <h3>미리캔버스에서 마무리하기</h3>
+    <ul class="check" data-list="s14-miri">
+      <li><label><input type="checkbox"><span>새 디자인 만들기</span></label></li>
+      <li><label><input type="checkbox"><span>크기 직접 입력: 3000 × 3000 px</span></label></li>
+      <li><label><input type="checkbox"><span>챗GPT 그림 업로드해서 꽉 채우기</span></label></li>
+      <li><label><input type="checkbox"><span>제목·이름 글자 넣기</span></label></li>
+      <li><label><input type="checkbox"><span>PNG 또는 JPG로 휴대폰에 저장</span></label></li>
+    </ul>
+    <p class="progress"></p>
+    <p class="seg-desc" style="margin:12px 0 0">메뉴 이름과 위치는 앱 업데이트에 따라 조금 다를 수 있어요. 헷갈리면 손을 들어 강사에게 물어보세요.</p>
+  </div>
+
+</section>
+
+<!-- ============ 15회차 ============ -->
+<section class="week" id="s-15" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">4개월 · 15회차</span>
+    <h2 class="week-title">음원 유통의 흐름 이해와 공동앨범 제작 시연</h2>
+    <p class="week-desc">내 노래가 음원 사이트에 올라가는 과정을 알아보고, 우리 반 공동앨범을 함께 구성해요.</p>
+  </div>
+
+  <div class="card">
+    <h3>음원 유통은 이렇게 흘러가요</h3>
+    <ol class="steps">
+      <li><b>곡 완성</b><br>유료 플랜 기간에 만든 곡을 MP3 또는 WAV로 저장해요.</li>
+      <li><b>앨범 표지</b><br>3000×3000px 정사각형 표지를 준비해요. (14회차)</li>
+      <li><b>유통사에 등록</b><br>디스트로키드 같은 음원 유통 서비스에 곡·표지·가사·이름을 올려요.</li>
+      <li><b>심사 기다리기</b><br>며칠에서 몇 주 정도 걸려요.</li>
+      <li><b>발매</b><br>유튜브뮤직·스포티파이·애플뮤직 등에서 내 노래를 들을 수 있어요.</li>
+    </ol>
+    <p class="seg-desc" style="margin:12px 0 0">국내 음원 사이트(멜론·지니 등)는 유통사마다 조건이 달라요.</p>
+  </div>
+
+  <div class="note ok">
+    <strong>우리 반 공동앨범</strong>
+    <ul><li>수강생들의 노래를 모아 한 장의 앨범으로 만드는 <b>추억 선물</b>이에요.</li><li>참여는 <b>선택</b>이에요. 이름 대신 닉네임으로 참여할 수 있어요.</li><li>참여 방법과 동의 내용은 강사가 따로 안내해 드려요.</li></ul>
+  </div>
+
+  <div class="card">
+    <h3>공동앨범 참여 정보 메모장</h3>
+    <p class="saved">입력한 내용은 이 휴대폰에 자동 저장돼요. 다 적으면 [전체 내용 한 번에 복사]를 눌러 강사에게 보내 주세요.</p>
+    <div class="field">
+      <label for="m-nick">표기 이름(닉네임) <span class="hint">앨범에 실릴 이름이에요. 본명 대신 닉네임도 괜찮아요</span></label>
+      <div class="field-row">
+        <input id="m-nick" data-memo="nick" data-label="표기 이름(닉네임)" placeholder="예: 새벽꽃">
+        <button class="copy-btn small" data-field="m-nick">복사</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="m-title">곡 제목</label>
+      <div class="field-row">
+        <input id="m-title" data-memo="title" data-label="곡 제목" placeholder="예: 인생아">
+        <button class="copy-btn small" data-field="m-title">복사</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="m-genre">장르</label>
+      <div class="field-row">
+        <input id="m-genre" data-memo="genre" data-label="장르" placeholder="예: 트로트">
+        <button class="copy-btn small" data-field="m-genre">복사</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="m-intro">한 줄 곡 소개</label>
+      <div class="field-row">
+        <input id="m-intro" data-memo="intro" data-label="한 줄 곡 소개" placeholder="예: 바쁘게 달려온 나에게 주는 쉼표 같은 노래">
+        <button class="copy-btn small" data-field="m-intro">복사</button>
+      </div>
+    </div>
+    <div class="field col">
+      <label for="m-lyrics">가사 전문</label>
+      <div class="field-row">
+        <textarea id="m-lyrics" data-memo="lyrics" data-label="가사 전문" placeholder="완성된 가사를 여기에 붙여넣으세요"></textarea>
+        <button class="copy-btn small" data-field="m-lyrics">가사 복사</button>
+      </div>
+    </div>
+    <button class="copy-btn" id="copy-all">전체 내용 한 번에 복사</button>
+    <button class="reset-btn" id="memo-reset">메모 전체 지우기</button>
+  </div>
+
+  <div class="card">
+    <h3>제작 시연 체크</h3>
+    <ul class="check" data-list="s15-demo">
+      <li><label><input type="checkbox"><span>유통 흐름 5단계 이해하기</span></label></li>
+      <li><label><input type="checkbox"><span>공동앨범 참여 여부 정하기</span></label></li>
+      <li><label><input type="checkbox"><span>참여 정보 메모장 채우기</span></label></li>
+      <li><label><input type="checkbox"><span>강사에게 정보 보내기</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+</section>
+
+<!-- ============ 16회차 ============ -->
+<section class="week" id="s-16" role="tabpanel">
+  <div class="week-head">
+    <span class="badge">4개월 · 16회차</span>
+    <h2 class="week-title">나만의 AI 음악 발표회 및 수료</h2>
+    <p class="week-desc">공동앨범을 함께 감상하고, 내 노래를 소개하며 16회 과정을 마무리해요.</p>
+  </div>
+
+  <div class="card">
+    <h3>발표 멘트 만들기</h3>
+    <div class="field">
+      <label for="f-speech-title">① 내 노래 제목</label>
+      <input id="f-speech-title" data-bf="speech.title" placeholder="예: 인생아">
+    </div>
+    <div class="field">
+      <label for="f-speech-who">② 누구에게 들려주고 싶나요?</label>
+      <input id="f-speech-who" data-bf="speech.who" placeholder="예: 바쁘게 살아온 나 자신">
+    </div>
+    <div class="field">
+      <label for="f-speech-moment">③ 만들면서 기억에 남는 순간</label>
+      <input id="f-speech-moment" data-bf="speech.moment" placeholder="예: 처음 내 가사가 노래로 나왔을 때">
+    </div>
+    <div class="field">
+      <label for="f-speech-next">④ 다음에 만들고 싶은 노래</label>
+      <input id="f-speech-next" data-bf="speech.next" placeholder="예: 손주 생일 축하">
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>완성된 발표 멘트</h3>
+    <p class="hint" style="font-size:16px;color:var(--sub);margin-bottom:8px">아래 멘트를 보면서 소리 내어 연습해 보세요.</p>
+    <pre class="prompt" data-bout="speech"></pre>
+    <button class="copy-btn" data-bcopy="speech">발표 멘트 복사하기</button>
+  </div>
+
+  <div class="card">
+    <h3>발표회 준비</h3>
+    <ul class="check" data-list="s16-ready">
+      <li><label><input type="checkbox"><span>발표할 곡을 휴대폰에 저장했어요</span></label></li>
+      <li><label><input type="checkbox"><span>스피커로 소리가 잘 나오는지 확인했어요</span></label></li>
+      <li><label><input type="checkbox"><span>발표 멘트를 한 번 읽어 봤어요</span></label></li>
+      <li><label><input type="checkbox"><span>공동앨범 링크를 저장했어요</span></label></li>
+      <li><label><input type="checkbox"><span>가족에게 내 노래를 보낼 준비가 됐어요</span></label></li>
+    </ul>
+    <p class="progress"></p>
+  </div>
+
+  <div class="note ok">
+    <strong>수료를 축하드려요!</strong>
+    16번의 수업 동안 가사 쓰기부터 작곡, 앨범 표지, 공동앨범까지 모두 스마트폰으로 해내셨어요. 앞으로도 이 스튜디오를 열어 언제든 새 노래를 만들어 보세요.
+  </div>
+
+  <div class="card">
+    <h3>혼자서도 계속 만드는 법</h3><ul class="plain-ul"><li>한 달에 한 곡, 가족 생일마다 선물곡 만들기</li><li>3회차 가사 도우미로 새 이야기 적기</li><li>6회차 스튜디오로 새 스타일 실험하기</li><li>만든 곡은 날짜를 붙여 휴대폰에 모아 두기</li></ul>
+  </div>
+
+</section>
+
+<div class="pager">
+  <button id="prev">← 이전 회차</button>
+  <button id="next">다음 회차 →</button>
+</div>
+</main>
+
+<footer>
+  <img src="data:image/png;base64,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" alt="">
+  <b>스마트폰 AI 작사·작곡 스튜디오</b> · 16회 과정
+</footer>
+
+<div id="toast" role="status" aria-live="polite">복사되었습니다!</div>
+
+<script>
+(function(){
+  var NS = 'ss16-';
+  var store = {
+    get: function(k){ try{ return localStorage.getItem(NS + k); }catch(e){ return null; } },
+    set: function(k,v){ try{ localStorage.setItem(NS + k, v); }catch(e){} },
+    del: function(k){ try{ localStorage.removeItem(NS + k); }catch(e){} }
+  };
+  function $(id){ return document.getElementById(id); }
+  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* 토스트 */
+  var toast = $('toast'), tTimer;
+  function showToast(msg){
+    toast.textContent = msg || '복사되었습니다!';
+    toast.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2000);
+  }
+
+  /* 복사 */
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); return ok;
+  }
+  function copyText(text, okMsg){
+    if(!text || !text.trim()){ showToast('복사할 내용이 없습니다'); return; }
+    var fail = '복사에 실패했어요. 길게 눌러 복사해 주세요';
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(function(){ showToast(okMsg); },
+          function(){ showToast(fallbackCopy(text) ? okMsg : fail); });
+        return;
+      }
+    }catch(e){}
+    showToast(fallbackCopy(text) ? okMsg : fail);
+  }
+
+  /* ===== 상단 바 ===== */
+  var topbar = document.querySelector('.topbar'), spacer = $('topbar-spacer'), toggle = $('week-toggle');
+  function headerOffset(){ return document.querySelector('.brand-row').offsetHeight + 14; }
+  function setSpacer(){
+    if(window.scrollY > 40) return;
+    topbar.classList.add('notrans'); void topbar.offsetHeight;
+    spacer.style.height = topbar.offsetHeight + 'px';
+    topbar.classList.remove('notrans');
+  }
+  function setCollapsed(c){
+    topbar.classList.toggle('collapsed', c);
+    toggle.setAttribute('aria-expanded', c ? 'false' : 'true');
+  }
+  var isHome = true, lastY = window.scrollY, ticking = false;
+  function onScroll(){
+    var y = window.scrollY, dy = y - lastY;
+    if(y < 40){ topbar.classList.remove('hide'); setCollapsed(isHome); }
+    else if(dy > 6){ topbar.classList.add('hide'); setCollapsed(true); }
+    else if(dy < -6){ topbar.classList.remove('hide'); }
+    if(Math.abs(dy) > 6 || y < 40) lastY = y;
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  toggle.addEventListener('click', function(){
+    topbar.classList.remove('hide');
+    setCollapsed(!topbar.classList.contains('collapsed'));
+  });
+  window.addEventListener('resize', setSpacer);
+
+  /* ===== 전환 버튼 ===== */
+  $$('.seg[data-seg]').forEach(function(seg){
+    var key = 'seg-' + seg.dataset.seg, btns = $$('.seg-btn', seg);
+    function show(id){
+      btns.forEach(function(b){
+        var on = b.dataset.show === id;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        $(b.dataset.show).hidden = !on;
+      });
+      store.set(key, id);
+    }
+    btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.show); }); });
+    var saved = store.get(key); if(saved && $(saved)) show(saved);
+  });
+
+  /* ===== 노래 구조 역할 설명 ===== */
+  var rolePanel = $('role-panel');
+  $$('.role-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('.role-btn').forEach(function(x){ x.classList.toggle('on', x === b); });
+      rolePanel.classList.remove('idle'); rolePanel.textContent = b.dataset.role;
+    });
+  });
+
+  /* ===== 입력 칸 → 프롬프트 자동 완성 (공통) ===== */
+  var BUILDERS = {"one": ["", ["mood", "따뜻한"], " 분위기의 ", ["genre", "트로트"], " 노래, ", ["who", "나 자신"], "에게 들려주는 노래. 노래 내용: ", ["about", "알아서 어울리게 정해 줘"]], "lyr": ["너는 한국 대중가요 전문 작사가야.\n아래 내 이야기를 바탕으로 노래 가사를 한국어로 써줘.\n\n1. 주제/이야기: ", ["topic", "알아서 어울리게 정해 줘"], "\n2. 장르: ", ["genre", "알아서 어울리게 정해 줘"], "\n3. 분위기: ", ["mood", "알아서 어울리게 정해 줘"], "\n4. 주인공의 감정: ", ["feel", "알아서 어울리게 정해 줘"], "\n5. 꼭 넣고 싶은 단어: ", ["words", "없음"], "\n\n[작사 조건]\n1. 입력된 주제, 장르, 분위기, 감정을 바탕으로 자연스럽고 공감할 수 있는 가사를 작성한다.\n2. 장르에 어울리는 송폼을 구성하며, 다음 구조를 기본으로 한다. (Verse 4행×2문단 8행, Pre-Chorus 4행 1문단, Chorus 4행×2문단 8행, Bridge 4행 1문단, Intro/Outro/간주 필요시 구성)\n3. 한 행은 8~12음절을 기본으로 하되 장르와 템포에 따라 조절한다. 각 문단의 1·3행, 2·4행은 음절 길이를 비슷하게 맞춘다.\n4. 발음하기 쉬운 단어를 사용하고, 자연스러운 호흡과 리듬을 고려한다. 음절을 맞추기 위해 어색한 표현을 사용하지 않는다.\n5. 후렴은 짧고 기억하기 쉬운 핵심 문장을 활용하여 중독성을 높인다.\n6. 지나치게 익숙한 표현을 줄이고, 주인공의 감정과 상황이 자연스럽게 드러나도록 작성한다.\n7. [Verse 1], [Pre-Chorus], [Chorus], [Bridge] 등 영문 태그로 구간을 표시하고, 반복되는 후렴도 생략하지 않는다.\n8. 전체 가사가 지나치게 길어지지 않도록 구성하고, 완성 후 음절과 문장의 자연스러움을 검수한다.\n9. 노래 제목과 Suno용 전체 가사를 각각의 코드 블록으로 출력하며, 별도의 설명은 하지 않는다."], "act": ["너는 한국 대중가요 전문 작사가야.\n아래 나의 주제 활동지 내용으로 나 자신에게 주는 응원가 가사를 한국어로 써줘.\n\n1. 올해 나의 다짐: ", ["vow", "알아서 어울리게 정해 줘"], "\n2. 꼭 이루고 싶은 목표: ", ["goal", "알아서 어울리게 정해 줘"], "\n3. 목표를 생각하면 떠오르는 장면: ", ["scene", "알아서 어울리게 정해 줘"], "\n4. 나에게 해 주고 싶은 한마디: ", ["word", "알아서 어울리게 정해 줘"], "\n5. 장르: ", ["genre", "알아서 어울리게 정해 줘"], "\n\n[작사 조건]\n1. 입력된 주제, 장르, 분위기, 감정을 바탕으로 자연스럽고 공감할 수 있는 가사를 작성한다.\n2. 장르에 어울리는 송폼을 구성하며, 다음 구조를 기본으로 한다. (Verse 4행×2문단 8행, Pre-Chorus 4행 1문단, Chorus 4행×2문단 8행, Bridge 4행 1문단, Intro/Outro/간주 필요시 구성)\n3. 한 행은 8~12음절을 기본으로 하되 장르와 템포에 따라 조절한다. 각 문단의 1·3행, 2·4행은 음절 길이를 비슷하게 맞춘다.\n4. 발음하기 쉬운 단어를 사용하고, 자연스러운 호흡과 리듬을 고려한다. 음절을 맞추기 위해 어색한 표현을 사용하지 않는다.\n5. 후렴은 짧고 기억하기 쉬운 핵심 문장을 활용하여 중독성을 높인다.\n6. 지나치게 익숙한 표현을 줄이고, 주인공의 감정과 상황이 자연스럽게 드러나도록 작성한다.\n7. [Verse 1], [Pre-Chorus], [Chorus], [Bridge] 등 영문 태그로 구간을 표시하고, 반복되는 후렴도 생략하지 않는다.\n8. 전체 가사가 지나치게 길어지지 않도록 구성하고, 완성 후 음절과 문장의 자연스러움을 검수한다.\n9. 노래 제목과 Suno용 전체 가사를 각각의 코드 블록으로 출력하며, 별도의 설명은 하지 않는다."], "fix": ["아래 노래 가사를 AI 가수(Suno)가 정확하게 부를 수 있도록 다듬어 줘.\n\n[어색하게 들린 부분]\n", ["issue", "전체적으로 발음이 어려운 곳을 찾아 줘"], "\n\n[가사]\n", ["lyrics", "(여기에 가사를 붙여넣으세요)"], "\n\n[다듬는 조건]\n- 숫자와 영어는 한글 발음으로 바꿔 줘.\n- 발음이 어려운 단어는 뜻이 같은 쉬운 말로 바꿔 줘.\n- 한 줄 길이는 원래와 비슷하게 맞춰 줘.\n- [Verse] [Chorus] 같은 태그는 그대로 둬.\n- 무엇을 바꿨는지 짧게 알려 주고, 마지막에 Suno에 바로 붙여넣을 전체 가사를 코드 블록으로 보여 줘."], "theme": ["너는 한국 대중가요 전문 작사가야.\n아래 기획 내용으로 '테마 싱글' 노래 가사를 한국어로 써줘.\n\n1. 노래 주제: ", ["theme", "알아서 어울리게 정해 줘"], "\n2. 들려줄 사람: ", ["to", "알아서 어울리게 정해 줘"], "\n3. 꼭 하고 싶은 말: ", ["msg", "알아서 어울리게 정해 줘"], "\n4. 함께한 장면·추억: ", ["scene", "알아서 어울리게 정해 줘"], "\n5. 장르: ", ["genre", "알아서 어울리게 정해 줘"], "\n\n[작사 조건]\n1. 입력된 주제, 장르, 분위기, 감정을 바탕으로 자연스럽고 공감할 수 있는 가사를 작성한다.\n2. 장르에 어울리는 송폼을 구성하며, 다음 구조를 기본으로 한다. (Verse 4행×2문단 8행, Pre-Chorus 4행 1문단, Chorus 4행×2문단 8행, Bridge 4행 1문단, Intro/Outro/간주 필요시 구성)\n3. 한 행은 8~12음절을 기본으로 하되 장르와 템포에 따라 조절한다. 각 문단의 1·3행, 2·4행은 음절 길이를 비슷하게 맞춘다.\n4. 발음하기 쉬운 단어를 사용하고, 자연스러운 호흡과 리듬을 고려한다. 음절을 맞추기 위해 어색한 표현을 사용하지 않는다.\n5. 후렴은 짧고 기억하기 쉬운 핵심 문장을 활용하여 중독성을 높인다.\n6. 지나치게 익숙한 표현을 줄이고, 주인공의 감정과 상황이 자연스럽게 드러나도록 작성한다.\n7. [Verse 1], [Pre-Chorus], [Chorus], [Bridge] 등 영문 태그로 구간을 표시하고, 반복되는 후렴도 생략하지 않는다.\n8. 전체 가사가 지나치게 길어지지 않도록 구성하고, 완성 후 음절과 문장의 자연스러움을 검수한다.\n9. 노래 제목과 Suno용 전체 가사를 각각의 코드 블록으로 출력하며, 별도의 설명은 하지 않는다."], "snd": ["너는 Suno AI 작곡 프롬프트 전문가야.\n아래 가사를 읽고 어울리는 사운드 스타일 3가지를 추천해 줘.\n\n[원하는 느낌]\n", ["feel", "알아서 어울리게 정해 줘"], "\n\n[가사]\n", ["lyrics", "(여기에 가사를 붙여넣으세요)"], "\n\n[추천 방식]\n- 각 추천마다 장르, 주요 악기, 리듬, 빠르기(BPM), 보컬 톤을 쉬운 한국어로 한 줄 설명해 줘.\n- 그 아래에 Suno Style 칸에 넣을 영어 프롬프트를 쉼표로 구분해 1줄로 써 줘.\n- 3가지는 서로 다른 느낌이 나게 골라 줘."], "speech": ["안녕하세요. 제가 만든 노래는 '", ["title", "(곡 제목)"], "'입니다.\n이 노래는 ", ["who", "(누구)"], "에게 들려주고 싶어서 만들었어요.\n만들면서 가장 기억에 남는 순간은 ", ["moment", "(기억에 남는 순간)"], "입니다.\n다음에는 ", ["next", "(만들고 싶은 노래)"], " 노래를 만들어 보고 싶어요.\n들어 주셔서 감사합니다."]};
+  var fields = {};
+  $$('[data-bf]').forEach(function(el){
+    fields[el.dataset.bf] = el;
+    var v = store.get('bf-' + el.dataset.bf); if(v !== null) el.value = v;
+    el.addEventListener('input', function(){ store.set('bf-' + el.dataset.bf, el.value); refresh(el.dataset.bf.split('.')[0]); });
+  });
+  function val(bk, fk){ var el = fields[bk + '.' + fk]; return el ? el.value.trim() : ''; }
+  function renderBuilder(bk){
+    var box = document.querySelector('[data-bout="' + bk + '"]'); if(!box) return;
+    box.textContent = '';
+    BUILDERS[bk].forEach(function(part){
+      if(typeof part === 'string'){ box.appendChild(document.createTextNode(part)); return; }
+      var v = val(bk, part[0]);
+      var sp = document.createElement(v ? 'mark' : 'span');
+      if(v){ sp.textContent = v; } else { sp.className = 'empty'; sp.textContent = '(입력하면 여기에 들어가요)'; }
+      box.appendChild(sp);
+    });
+  }
+  function buildText(bk){
+    var empty = 0, out = '';
+    BUILDERS[bk].forEach(function(part){
+      if(typeof part === 'string'){ out += part; return; }
+      var v = val(bk, part[0]); if(!v) empty++;
+      out += v || part[1];
+    });
+    return { text: out, empty: empty };
+  }
+  /* 선택 버튼(칩) */
+  function chipList(el){ return el.value.split(',').map(function(s){ return s.trim(); }).filter(Boolean); }
+  function syncChips(bk){
+    $$('.chips[data-chipfor^="' + bk + '."]').forEach(function(g){
+      var el = fields[g.dataset.chipfor]; if(!el) return;
+      var list = chipList(el);
+      $$('.chip', g).forEach(function(c){ c.setAttribute('aria-pressed', list.indexOf(c.textContent) > -1 ? 'true' : 'false'); });
+    });
+  }
+  $$('.chips[data-chipfor]').forEach(function(g){
+    var key = g.dataset.chipfor, single = g.dataset.single === '1';
+    $$('.chip', g).forEach(function(c){
+      c.addEventListener('click', function(){
+        var el = fields[key]; if(!el) return;
+        var list = chipList(el), w = c.textContent, i = list.indexOf(w);
+        if(single){ list = (i > -1) ? [] : [w]; }
+        else if(i > -1){ list.splice(i, 1); } else { list.push(w); }
+        el.value = list.join(', ');
+        store.set('bf-' + key, el.value);
+        refresh(key.split('.')[0]);
+      });
+    });
+  });
+  function refresh(bk){ renderBuilder(bk); syncChips(bk); }
+  Object.keys(BUILDERS).forEach(refresh);
+
+  /* ===== 6회차: 단계별 스타일 스튜디오 ===== */
+  var LIMIT = {genre:1, mood:2, inst:3, vocal:1, tone:1, speed:1};
+  var ORDER = ['genre','mood','inst','vocal','tone','speed'];
+  var NAMES = {mood:'분위기', inst:'악기'};
+  var stages = $$('#s-6 .stage');
+  var studio = {}; try{ studio = JSON.parse(store.get('studio') || '{}'); }catch(e){ studio = {}; }
+  ORDER.forEach(function(g){ if(!Array.isArray(studio[g])) studio[g] = []; });
+  var opened = parseInt(store.get('studio-open'), 10) || 0;
+  function scrollToEl(el){
+    setTimeout(function(){
+      var top = el.getBoundingClientRect().top + window.scrollY - headerOffset() - 12;
+      window.scrollTo({top: top, behavior: 'smooth'});
+    }, 120);
+  }
+  function openStage(n, scroll, force){
+    n = Math.min(stages.length - 1, n);
+    var grew = n > opened;
+    opened = Math.max(opened, n);
+    store.set('studio-open', opened);
+    stages.forEach(function(s, i){ s.classList.toggle('open', i <= opened); });
+    if(scroll && (grew || force)) scrollToEl(stages[n]);
+  }
+  function studioText(){
+    var en = [], ko = [];
+    ORDER.forEach(function(g){
+      studio[g].forEach(function(idx){
+        var b = $$('.opt-grid[data-group="' + g + '"] .opt')[idx];
+        if(b){ en.push(b.dataset.en); ko.push(b.lastChild.textContent); }
+      });
+    });
+    return { en: en.join(', '), ko: ko.join(' · ') };
+  }
+  function renderStudio(){
+    ORDER.forEach(function(g){
+      $$('.opt-grid[data-group="' + g + '"] .opt').forEach(function(b, i){
+        b.setAttribute('aria-pressed', studio[g].indexOf(i) > -1 ? 'true' : 'false');
+      });
+    });
+    var t = studioText(), out = $('studio-out');
+    if(t.en){ out.classList.remove('empty'); out.textContent = t.en; $('studio-ko').textContent = '· ' + t.ko; }
+    else{ out.classList.add('empty'); out.textContent = '장르부터 골라 보세요'; $('studio-ko').textContent = ''; }
+    $('studio-done').classList.toggle('show', studio.speed.length > 0);
+    ['mood','inst'].forEach(function(g){
+      var nb = document.querySelector('.opt-grid[data-group="' + g + '"]').parentNode.querySelector('.next-btn');
+      var picked = studio[g].length > 0;
+      nb.textContent = picked ? '선택 완료 · 다음으로 →' : '이 단계 건너뛰기 · 다음으로 →';
+      nb.classList.toggle('ready', picked);
+    });
+    store.set('studio', JSON.stringify(studio));
+  }
+  ORDER.forEach(function(g, step){
+    $$('.opt-grid[data-group="' + g + '"] .opt').forEach(function(b, i){
+      b.addEventListener('click', function(){
+        var list = studio[g], at = list.indexOf(i);
+        if(at > -1){ list.splice(at, 1); }
+        else if(LIMIT[g] === 1){ studio[g] = [i]; }
+        else if(list.length >= LIMIT[g]){ showToast(NAMES[g] + '는 ' + LIMIT[g] + '개까지 고를 수 있어요'); return; }
+        else{ list.push(i); }
+        renderStudio();
+        if(LIMIT[g] === 1 ? studio[g].length : studio[g].length >= LIMIT[g]) openStage(step + 1, true);
+      });
+    });
+  });
+  $$('#s-6 .next-btn').forEach(function(b){
+    b.addEventListener('click', function(){ openStage(+b.dataset.next, true, true); });
+  });
+  $('studio-copy').addEventListener('click', function(){
+    var t = studioText();
+    if(!t.en){ showToast('먼저 장르를 골라 주세요'); return; }
+    copyText(t.en);
+  });
+  $('studio-reset').addEventListener('click', function(){
+    ORDER.forEach(function(g){ studio[g] = []; });
+    opened = 0; store.set('studio-open', 0);
+    stages.forEach(function(s, i){ s.classList.toggle('open', i === 0); });
+    renderStudio(); scrollToEl(stages[0]);
+    showToast('처음부터 다시 골라 보세요');
+  });
+  stages.forEach(function(s, i){ s.classList.toggle('open', i <= opened); });
+  renderStudio();
+
+  /* ===== 14회차: 앨범 표지 프롬프트 ===== */
+  var COVER_HEAD = '아래 노래 가사와 분위기에 어울리는 앨범 커버 그림을 그려 줘.\n\n';
+  var COVER_EMPTY = '노래에 어울리게 알아서 정해 줘';
+  var covTitle = $('c-title'), covLyrics = $('c-lyrics');
+  var covBtns = $$('#cov-style .thumb-opt'), textBtns = $$('#cov-text .text-opt');
+  var covStyle = store.get('cov-style') || '', covText = store.get('cov-text') || 'none';
+  function josa(w){
+    var c = w.charCodeAt(w.length - 1);
+    if(c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? '을' : '를';
+    return '을(를)';
+  }
+  function coverRules(){
+    var t = covTitle.value.trim() || '곡 제목';
+    var first = covText === 'title' ? '1:1 정사각형 비율로 그려 줘.' : '1:1 정사각형 비율의 그림만 그려 줘.';
+    var line = covText === 'title'
+      ? "그림 윗부분이나 중앙에 곡 제목 '" + t + "'" + josa(t) + ' 감성적인 캘리그라피나 깔끔한 한글 폰트로 선명하게 함께 그려 넣어 줘.'
+      : '그림 안에 글자, 숫자, 로고, 서명은 절대 넣지 마. 그림만 그려줘. 나중에 제목을 넣을 수 있게 여백을 조금 남겨줘.';
+    return '\n\n[작성 조건]\n- ' + first + '\n- ' + line;
+  }
+  function coverParts(){
+    var lyr = covLyrics.value.trim();
+    return [['1. 곡 제목(참고용): ', covTitle.value.trim(), false],
+            ['2. 노래 가사/내용: ', lyr, lyr.indexOf('\n') > -1],
+            ['3. 그림 느낌: ', covStyle, false]];
+  }
+  function renderCover(){
+    covBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.style === covStyle ? 'true' : 'false'); });
+    textBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.text === covText ? 'true' : 'false'); });
+    var box = $('p-cover'); box.textContent = '';
+    box.appendChild(document.createTextNode(COVER_HEAD));
+    coverParts().forEach(function(it, i){
+      box.appendChild(document.createTextNode((i ? '\n' : '') + (it[2] ? it[0].trim() + '\n' : it[0])));
+      var sp = document.createElement(it[1] ? 'mark' : 'span');
+      if(!it[1]){ sp.className = 'empty'; sp.textContent = '(입력하면 여기에 들어가요)'; } else sp.textContent = it[1];
+      box.appendChild(sp);
+    });
+    box.appendChild(document.createTextNode(coverRules()));
+  }
+  [covTitle, covLyrics].forEach(function(el){
+    var k = 'cov-' + el.dataset.cov, v = store.get(k); if(v !== null) el.value = v;
+    el.addEventListener('input', function(){ store.set(k, el.value); renderCover(); });
+  });
+  covBtns.forEach(function(b){ b.addEventListener('click', function(){ covStyle = covStyle === b.dataset.style ? '' : b.dataset.style; store.set('cov-style', covStyle); renderCover(); }); });
+  textBtns.forEach(function(b){ b.addEventListener('click', function(){ covText = b.dataset.text; store.set('cov-text', covText); renderCover(); }); });
+  $('cover-copy').addEventListener('click', function(){
+    if(covText === 'title' && !covTitle.value.trim()){ showToast('제목 글자를 넣으려면 ① 곡 제목을 먼저 적어 주세요'); covTitle.focus(); return; }
+    var empty = 0, body = COVER_HEAD;
+    coverParts().forEach(function(it, i){ if(!it[1]) empty++; body += (i ? '\n' : '') + (it[2] ? it[0].trim() + '\n' : it[0]) + (it[1] || COVER_EMPTY); });
+    copyText(body + coverRules(), empty ? '복사되었습니다! (빈칸 ' + empty + '개는 챗GPT가 알아서 정해요)' : '복사되었습니다!');
+  });
+  renderCover();
+
+  /* ===== 13회차: OX 퀴즈 ===== */
+  $$('.quiz').forEach(function(q){
+    $$('.quiz-btn', q).forEach(function(b){
+      b.addEventListener('click', function(){
+        var right = b.dataset.pick === q.dataset.ans;
+        $$('.quiz-btn', q).forEach(function(x){ x.classList.remove('right', 'wrong'); });
+        b.classList.add(right ? 'right' : 'wrong');
+        var why = q.querySelector('.quiz-why');
+        why.hidden = false;
+        why.textContent = (right ? '정답이에요! ' : '정답은 ' + q.dataset.ans + '예요. ') + why.dataset.text;
+      });
+    });
+    var w = q.querySelector('.quiz-why'); w.dataset.text = w.textContent;
+  });
+
+  /* ===== 버튼 클릭 처리 ===== */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.copy){ copyText(b.dataset.copy); }
+    else if(b.dataset.target){ copyText($(b.dataset.target).textContent); }
+    else if(b.dataset.field){ copyText($(b.dataset.field).value); }
+    else if(b.dataset.bcopy){
+      var r = buildText(b.dataset.bcopy);
+      copyText(r.text, r.empty ? '복사되었습니다! (빈칸 ' + r.empty + '개가 남아 있어요)' : '복사되었습니다!');
+    }
+  });
+
+  /* ===== 15회차: 공동앨범 메모장 ===== */
+  var memoFields = $$('[data-memo]');
+  memoFields.forEach(function(f){
+    var k = 'memo-' + f.dataset.memo, v = store.get(k); if(v !== null) f.value = v;
+    f.addEventListener('input', function(){ store.set(k, f.value); });
+  });
+  $('copy-all').addEventListener('click', function(){
+    var out = [];
+    memoFields.forEach(function(f, i){
+      var v = f.value.trim();
+      out.push((i + 1) + ') ' + f.dataset.label + (f.tagName === 'TEXTAREA' ? ':\n' : ': ') + (v || '(미입력)'));
+    });
+    copyText('[공동앨범 참여 정보]\n\n' + out.join('\n\n'));
+  });
+  var resetBtn = $('memo-reset'), resetTimer = null, RESET_LABEL = resetBtn.textContent;
+  function disarm(){ resetBtn.classList.remove('armed'); resetBtn.textContent = RESET_LABEL; clearTimeout(resetTimer); resetTimer = null; }
+  resetBtn.addEventListener('click', function(){
+    if(!resetBtn.classList.contains('armed')){
+      resetBtn.classList.add('armed');
+      resetBtn.textContent = '한 번 더 누르면 모두 지워집니다';
+      resetTimer = setTimeout(disarm, 4000);
+      return;
+    }
+    memoFields.forEach(function(f){ f.value = ''; store.del('memo-' + f.dataset.memo); });
+    disarm(); showToast('메모를 지웠습니다');
+  });
+
+  /* ===== 체크리스트 ===== */
+  $$('.check').forEach(function(list){
+    var key = 'check-' + list.dataset.list;
+    var boxes = $$('input[type=checkbox]', list);
+    var prog = list.parentElement.querySelector('.progress');
+    var saved = []; try{ saved = JSON.parse(store.get(key) || '[]'); }catch(e){}
+    function update(){
+      var arr = [], done = 0;
+      boxes.forEach(function(b, i){ arr[i] = b.checked; if(b.checked) done++; });
+      store.set(key, JSON.stringify(arr));
+      if(prog) prog.textContent = done === boxes.length ? '모두 완료했어요!' : '완료 ' + done + ' / ' + boxes.length;
+    }
+    boxes.forEach(function(b, i){ b.checked = !!saved[i]; b.addEventListener('change', update); });
+    update();
+  });
+
+  /* ===== 회차 이동 (월 → 회차 2단 탭) ===== */
+  var monthBtns = $$('.month-btn'), slotBtns = $$('.tab-btn'), sessions = $$('.week');
+  var prev = $('prev'), next = $('next');
+  var current = 1, viewMonth = 1;
+  function drawTabs(){
+    monthBtns.forEach(function(b){ b.setAttribute('aria-selected', +b.dataset.month === viewMonth ? 'true' : 'false'); });
+    slotBtns.forEach(function(b, i){
+      var n = (viewMonth - 1) * 4 + i + 1;
+      b.dataset.go = n; b.textContent = n + '회차';
+      b.setAttribute('aria-selected', (!isHome && n === current) ? 'true' : 'false');
+    });
+  }
+  function openSession(n){
+    n = Math.min(16, Math.max(1, n)); current = n; isHome = false;
+    viewMonth = Math.ceil(n / 4);
+    document.body.classList.remove('home-view');
+    $('go-home').hidden = false;
+    sessions.forEach(function(s){ s.classList.toggle('active', s.id === 's-' + n); });
+    document.body.classList.toggle('w-studio', n === 6);
+    $('week-now').textContent = n + '회 · ';
+    prev.hidden = n === 1; next.hidden = n === 16;
+    store.set('last', n);
+    drawTabs();
+    setCollapsed(false); topbar.classList.remove('hide');
+    window.scrollTo(0, 0); setSpacer();
+  }
+  function openHome(){
+    isHome = true;
+    document.body.classList.add('home-view');
+    document.body.classList.remove('w-studio');
+    $('go-home').hidden = true;
+    $('week-now').textContent = '';
+    var last = parseInt(store.get('last'), 10) || 1;
+    viewMonth = Math.ceil(last / 4);
+    $$('.home-card').forEach(function(c){ c.classList.toggle('current', +c.dataset.go === last); });
+    drawTabs();
+    setCollapsed(true); topbar.classList.remove('hide');
+    window.scrollTo(0, 0); setSpacer();
+  }
+  monthBtns.forEach(function(b){ b.addEventListener('click', function(){ viewMonth = +b.dataset.month; drawTabs(); }); });
+  slotBtns.forEach(function(b){ b.addEventListener('click', function(){ openSession(+b.dataset.go); }); });
+  prev.addEventListener('click', function(){ openSession(current - 1); });
+  next.addEventListener('click', function(){ openSession(current + 1); });
+  $$('.home-card').forEach(function(c){ c.addEventListener('click', function(){ openSession(+c.dataset.go); }); });
+  $('go-home').addEventListener('click', openHome);
+  $('go-home-logo').addEventListener('click', function(e){ e.preventDefault(); openHome(); });
+  function hashSession(){ var m = (location.hash.match(/session(\d+)/) || [])[1]; return m ? parseInt(m, 10) : 0; }
+  window.addEventListener('hashchange', function(){
+    var n = hashSession();
+    if(n >= 1 && n <= 16){ if(isHome || n !== current) openSession(n); }
+    else if(!isHome) openHome();
+  });
+  var start = hashSession();
+  if(start >= 1 && start <= 16) openSession(start); else openHome();
+})();
+
+</script>
+</body>
+</html>
